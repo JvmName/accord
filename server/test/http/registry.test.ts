@@ -14,7 +14,7 @@ import { routeResponses } from '../../src/contract/responses';
 import { emptyResponse } from '../support/emptyResponse';
 import type { matchSchema } from '../../src/contract/match';
 import type { Mat, MatCode, Match, Round, User } from '../../src/db/types';
-import { defineRoute, noInput, notImplemented } from '../../src/http/route';
+import { defineRoute, noInput } from '../../src/http/route';
 import { createUserBody, matchIdParams, startRidingTimeBody } from '../../src/http/routes/requests';
 import { validateRequest } from '../../src/http/middleware/validate';
 import { ValidationError } from '../../src/http/errors';
@@ -225,19 +225,6 @@ describe('registration', () => {
             expect(await putApp.request('GET', '/__falsy')).toEqual({ status: 200, body: { data: {}, status: 'ok' } });
         } finally {
             putApp.close();
-        }
-    });
-
-    it('placeholder handlers fail LOUDLY (500), never silently succeed', async () => {
-        const { getHealthCheck } = await import('../../src/http/routes/system');
-        const placeholder = { ...getHealthCheck, handler: notImplemented('placeholder') } as AnyRouteDefinition;
-        const placeholderApp = await startRegistryApp({ routes: [placeholder] });
-        try {
-            const res = await placeholderApp.request('GET', '/system/healthCheck');
-            expect(res.status).toBe(500);
-            expect(res.body).toEqual({ data: { error: 'handler not implemented: placeholder' }, status: 'server error' });
-        } finally {
-            placeholderApp.close();
         }
     });
 

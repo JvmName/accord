@@ -56,7 +56,7 @@ export async function startRegistryApp(options: {
     const db = createDb({ path: ':memory:' });
     migrateDb(db);
 
-    // Declared routes get stub handlers (their real handlers are placeholders);
+    // Declared routes get stub handlers;
     // routes passed in explicitly keep their own handlers.
     const stubbed = (options.routes ?? declaredRoutes).map(route => ({
         ...route,

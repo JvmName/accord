@@ -32,7 +32,6 @@ import { errorMiddleware, type ErrorLogger } from './middleware/errors';
 import { getRequestState, requestStateMiddleware } from './middleware/requestState';
 import { getParsedRequest, validateMiddleware } from './middleware/validate';
 import { repositoryLoaders, type Subject } from './permissions';
-import { isPlaceholder } from './route';
 import type { AnyRouteDefinition, ContextHelpers } from './types';
 
 export interface HttpDeps {
@@ -118,18 +117,6 @@ export function routeChain(route: AnyRouteDefinition, deps: HttpDeps): Array<Req
         handlerMiddleware(route, deps),
         errorMiddleware({ dev: deps.dev, logger: deps.logger }),
     ];
-}
-
-/**
- * Throws if any route still carries a `notImplemented()` placeholder, so a
- * half-written route can never be served.
- */
-export function assertImplemented(routes: readonly AnyRouteDefinition[]): void {
-    for (const route of routes) {
-        if (isPlaceholder(route.handler)) {
-            throw new Error(`${route.method.toUpperCase()} ${route.path} has no handler`);
-        }
-    }
 }
 
 /**

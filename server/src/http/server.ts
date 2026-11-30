@@ -10,7 +10,7 @@ import pinoHttp from 'pino-http';
 import responseTime from 'response-time';
 import { loadConfig } from '../config';
 import { createLazyDb, type Db } from '../db';
-import { assertImplemented, registerRoutes } from './router';
+import { registerRoutes } from './router';
 import { routes } from './routes';
 import { generatedOpenApiDocument } from './routes/system';
 import { WebSocketServer } from '../ws/webSocketServer';
@@ -143,7 +143,6 @@ export class ApplicationServer {
      */
     mountRoutes(): void {
         if (this.#routesMounted) return;
-        assertImplemented(routes);
         this.#routesMounted = true;
 
         if (this.#openApiValidation) this.use(...openApiValidatorMiddleware());

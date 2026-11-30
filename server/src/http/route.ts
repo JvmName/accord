@@ -28,7 +28,6 @@
  * plain data, registered by `router.ts` and read by the OpenAPI generator.
  */
 import { z } from 'zod';
-import { NotImplementedError } from './errors';
 import type {
     AuthorizeSpec,
     Handler,
@@ -113,24 +112,4 @@ export function defineRoute<
         openapi:   Object.freeze({ ...(def.openapi ?? {}) }),
         handler:   def.handler,
     });
-}
-
-const placeholders = new WeakSet<object>();
-
-/**
- * A placeholder handler for a route that has none yet. It THROWS (never
- * resolves to a success), so a route registered without a handler answers a
- * loud 500 rather than a silent 200.
- */
-export function notImplemented(task: string): () => Promise<never> {
-    const placeholder = async () => {
-        throw new NotImplementedError(`handler not implemented: ${task}`);
-    };
-    placeholders.add(placeholder);
-    return placeholder;
-}
-
-/** Whether `handler` is a `notImplemented()` placeholder, so it can be refused before it is mounted. */
-export function isPlaceholder(handler: unknown): boolean {
-    return typeof handler === 'function' && placeholders.has(handler);
 }
