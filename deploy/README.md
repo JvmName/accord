@@ -16,6 +16,16 @@ One Ubuntu 24.04 VPS runs the API and the web client with Docker Compose and Cad
 6. **Monitor:** one-minute checks (UptimeRobot or similar) on `https://rdk.api.jvmname.dev/system/healthCheck` and `https://rdk.jvmname.dev`, alerting by email or SMS. The health check answers 503 when the worker is not connected.
 7. **Try a client:** `./gradlew :shared:run -Paccord.baseUrl=https://rdk.api.jvmname.dev`
 
+## First run on a real box
+
+Not done yet, since no VPS has existed:
+
+- The playbook runs cleanly, and Caddy gets both certificates.
+- Both deploy workflows run (API image, web client rsync) and the web client loads.
+- `/system/healthCheck` is 200, becomes 503 when the worker is killed, and the uptime monitor alerts.
+- A real client works against it over HTTP and WebSocket: JVM, Android and the wasm web client.
+- The container refuses to start when a required setting is invalid (for example `PORT=abc`).
+
 ## On the box (`/srv/accord`)
 
 ```bash
