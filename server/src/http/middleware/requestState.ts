@@ -80,8 +80,8 @@ async function resolveMatch(db: DbOrTx, params: Record<string, string | undefine
 }
 
 /**
- * `RidingTimeVoteController#initCurrentRound`: the LAST round, and only if it
- * is started and not ended (`started` is `Boolean(created_at)`, always true for
+ * The match's open round: the LAST round, and only if it is started and not
+ * ended (`started` is `Boolean(created_at)`, always true for
  * a stored row; `ended` is `Boolean(ended_at)`).
  */
 async function resolveOpenRound(db: DbOrTx, match: Match | null): Promise<Round | null> {

@@ -18,8 +18,7 @@ const ROLES = { ADMIN: 'admin', VIEWER: 'viewer' } as const;
 
 /**
  * Whether `s` is routed as a mat code rather than a mat id
- * (`ServerController#initCurrentMat`: `MatCode.CODE_REGEXP.test(params.matId)`).
- * Same `RegExp#test` call, so non-strings are coerced the same way.
+ * (`CODE_REGEXP.test(s)`, so non-strings are coerced the same way).
  */
 function isMatCode(s: string): boolean {
     return CODE_REGEXP.test(s);

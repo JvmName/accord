@@ -4,8 +4,8 @@
  * SECURITY BOUNDARY. `test/http/permissions.test.ts` checks every grant and
  * deny over the full (action x scope x subject) grid against
  * `test/fixtures/frozen/permissions.jsonl`, and
- * `test/http/authorizationParity.test.ts` replays the authorization matrix over
- * HTTP against the route gates built on it.
+ * `test/characterization/authorization.test.ts` replays the authorization
+ * matrix over HTTP against the route gates built on it.
  *
  * The scope KIND is explicit (`Scope`, a tagged union), so dispatch never
  * depends on a runtime class. Creating a mat has no row yet and is its own

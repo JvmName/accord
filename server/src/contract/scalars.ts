@@ -17,8 +17,7 @@ export const idSchema = z.string();
 
 /**
  * Timestamps are ISO 8601 with milliseconds and a `Z` offset — the output of
- * `Date.toISOString()`, which is what `ServerController#_formatJSONBody`
- * produces. The Kotlin client decodes these to `kotlin.time.Instant`.
+ * `Date.toISOString()`. The Kotlin client decodes these to `kotlin.time.Instant`.
  */
 export const isoDateTimeSchema = z.iso.datetime();
 

@@ -1,19 +1,10 @@
 /**
- * Route-table parity of the typed route registry.
+ * The route table, and the authorization each route declares.
  *
- * The registry DECLARES every route; it must declare exactly the routes the
- * pre-migration router registered, with identical method and path, and each
- * route's authorization must be the one the code that owned it enforced. That
- * second table is a SECURITY BOUNDARY: a route declared with a weaker level
- * than before would be a silent authorization downgrade.
- *
- * Two independent records of the route table are compared against the registry:
- *   1. `test/fixtures/route-table.txt` (`{param}` form);
- *   2. `test/characterization/fixtures/routeTable.txt` (raw `:param` paths,
- *      the `Controller#action` that owned each route, and the DEV flag).
- *
- * Order is not compared. The registry's order is the explicit array in
- * `src/http/routes/index.ts`.
+ * `test/fixtures/route-table.txt` (`{param}` form) is the list of routes. The
+ * typed registry must declare exactly those (`liveRoutes.test.ts` checks the
+ * running application's router). The per-route authorization table is a SECURITY BOUNDARY: a route
+ * declared with a weaker level would be a silent downgrade.
  */
 import { describe, expect, it } from 'bun:test';
 import fs from 'fs';
@@ -26,7 +17,6 @@ import { routes } from '../../src/http/routes';
 import type { AuthorizeSpec } from '../../src/http/types';
 
 const ARTIFACT = path.join(__dirname, '..', 'fixtures', 'route-table.txt');
-const FIXTURE  = path.join(__dirname, '..', 'characterization', 'fixtures', 'routeTable.txt');
 
 const toOpenApiPath = (p: string) => p.replace(/:(\w+)/g, '{$1}');
 const key = (r: { method: string; path: string }) => `${r.method.toUpperCase()} ${r.path}`;
@@ -39,55 +29,37 @@ function artifactLines(): string[] {
         .sort();
 }
 
-function fixtureEntries(): Array<{ key: string; owner: string; dev: boolean }> {
-    return fs.readFileSync(FIXTURE, 'utf8')
-        .split('\n')
-        .map(l => l.trimEnd())
-        .filter(l => l && !l.startsWith('#'))
-        .map(l => {
-            const [methodAndPath, owner, flag] = l.split('\t');
-            return { key: methodAndPath, owner, dev: flag === 'DEV' };
-        });
-}
-
-/** The pre-migration table with the `Controller#action` that owned each route. */
-function previousTable(): Array<{ key: string; owner: string }> {
-    return fixtureEntries().map(({ key, owner }) => ({ key, owner }));
-}
-
 /**
- * THE per-route authorization table, written from the controllers that owned
- * each route before the migration (before-callbacks plus the unconditional
- * `authorize()` at the top of each action). See `src/http/types.ts`
- * (AuthorizeSpec) for the expansion of each variant.
+ * THE per-route authorization table. See `src/http/types.ts` (AuthorizeSpec)
+ * for the expansion of each variant.
  */
-const EXPECTED_AUTHORIZATION: Record<string, { owner: string; authorize: AuthorizeSpec }> = {
-    'GET /':                               { owner: 'SystemController#getIndex',                    authorize: { scope: 'none', level: 'public' } },
-    'GET /system/healthCheck':             { owner: 'SystemController#getHealthCheck',              authorize: { scope: 'none', level: 'public' } },
-    'GET /docs':                           { owner: 'DocsController#getDocs',                       authorize: { scope: 'none', level: 'public' } },
-    'GET /docs.json':                      { owner: 'DocsController#getDocsJson',                   authorize: { scope: 'none', level: 'public' } },
-    'GET /async-docs.json':                { owner: 'DocsController#getAsyncDocsJson',              authorize: { scope: 'none', level: 'public' } },
-    'POST /users':                         { owner: 'UsersController#postIndex',                    authorize: { scope: 'none', level: 'public' } },
-    'POST /mats':                          { owner: 'MatsController#postIndex',                     authorize: { scope: 'newMat', level: 'create' } },
-    'GET /mat/:matId':                     { owner: 'MatsController#getMat',                        authorize: { scope: 'mat', level: 'view' } },
-    'POST /mat/:matCode/join':             { owner: 'UsersController#postJoin',                     authorize: { scope: 'matCode', level: 'public' } },
-    'DELETE /mat/:matCode/join':           { owner: 'UsersController#deleteJoin',                   authorize: { scope: 'matCode', level: 'view' } },
-    'GET /mat/:matCode/judges':            { owner: 'UsersController#getJudges',                    authorize: { scope: 'matCode', level: 'view' } },
-    'GET /mat/:matCode/viewers':           { owner: 'UsersController#getViewers',                   authorize: { scope: 'matCode', level: 'view' } },
-    'POST /mat/:matCode/matches':          { owner: 'MatchesController#postIndex',                  authorize: { scope: 'matCode', level: 'create a match' } },
-    'GET /match/:matchId':                 { owner: 'MatchesController#getMatch',                   authorize: { scope: 'match', level: 'view' } },
-    'POST /match/:matchId/start':          { owner: 'MatchesController#postStartMatch',             authorize: { scope: 'match', level: 'manage' } },
-    'POST /match/:matchId/end':            { owner: 'MatchesController#postEndMatch',               authorize: { scope: 'match', level: 'manage' } },
-    'POST /match/:matchId/rounds':         { owner: 'RoundsController#postStartRound',              authorize: { scope: 'match', level: 'manage' } },
-    'POST /match/:matchId/rounds/end':     { owner: 'RoundsController#postEndRound',                authorize: { scope: 'match', level: 'manage' } },
-    'PATCH /match/:matchId/rounds/result': { owner: 'RoundsController#patchRoundResult',            authorize: { scope: 'match', level: 'manage' } },
-    'POST /match/:matchId/rounds/pause':   { owner: 'RoundsController#postPauseRound',              authorize: { scope: 'match', level: 'pause' } },
-    'POST /match/:matchId/rounds/resume':  { owner: 'RoundsController#postResumeRound',             authorize: { scope: 'match', level: 'pause' } },
-    'POST /match/:matchId/ridingTime':     { owner: 'RidingTimeVoteController#postStartRidingTime', authorize: { scope: 'match', level: 'judge', round: 'open' } },
-    'DELETE /match/:matchId/ridingTime':   { owner: 'RidingTimeVoteController#deleteEndRidingTime', authorize: { scope: 'match', level: 'judge', round: 'open' } },
+const EXPECTED_AUTHORIZATION: Record<string, { authorize: AuthorizeSpec }> = {
+    'GET /':                               { authorize: { scope: 'none', level: 'public' } },
+    'GET /system/healthCheck':             { authorize: { scope: 'none', level: 'public' } },
+    'GET /docs':                           { authorize: { scope: 'none', level: 'public' } },
+    'GET /docs.json':                      { authorize: { scope: 'none', level: 'public' } },
+    'GET /async-docs.json':                { authorize: { scope: 'none', level: 'public' } },
+    'POST /users':                         { authorize: { scope: 'none', level: 'public' } },
+    'POST /mats':                          { authorize: { scope: 'newMat', level: 'create' } },
+    'GET /mat/:matId':                     { authorize: { scope: 'mat', level: 'view' } },
+    'POST /mat/:matCode/join':             { authorize: { scope: 'matCode', level: 'public' } },
+    'DELETE /mat/:matCode/join':           { authorize: { scope: 'matCode', level: 'view' } },
+    'GET /mat/:matCode/judges':            { authorize: { scope: 'matCode', level: 'view' } },
+    'GET /mat/:matCode/viewers':           { authorize: { scope: 'matCode', level: 'view' } },
+    'POST /mat/:matCode/matches':          { authorize: { scope: 'matCode', level: 'create a match' } },
+    'GET /match/:matchId':                 { authorize: { scope: 'match', level: 'view' } },
+    'POST /match/:matchId/start':          { authorize: { scope: 'match', level: 'manage' } },
+    'POST /match/:matchId/end':            { authorize: { scope: 'match', level: 'manage' } },
+    'POST /match/:matchId/rounds':         { authorize: { scope: 'match', level: 'manage' } },
+    'POST /match/:matchId/rounds/end':     { authorize: { scope: 'match', level: 'manage' } },
+    'PATCH /match/:matchId/rounds/result': { authorize: { scope: 'match', level: 'manage' } },
+    'POST /match/:matchId/rounds/pause':   { authorize: { scope: 'match', level: 'pause' } },
+    'POST /match/:matchId/rounds/resume':  { authorize: { scope: 'match', level: 'pause' } },
+    'POST /match/:matchId/ridingTime':     { authorize: { scope: 'match', level: 'judge', round: 'open' } },
+    'DELETE /match/:matchId/ridingTime':   { authorize: { scope: 'match', level: 'judge', round: 'open' } },
 };
 
-describe('route registry: route-table parity', () => {
+describe('route registry: route table', () => {
     const declared = routes.map(key).sort();
 
     it('declares exactly the baseline (23 routes, `{param}` form)', () => {
@@ -95,15 +67,9 @@ describe('route registry: route-table parity', () => {
         expect(routes).toHaveLength(23);
     });
 
-    it('declares exactly the characterization fixture (raw Express paths), with the same DEV-only set', () => {
-        const fixture = fixtureEntries();
-        expect(declared).toEqual(fixture.map(e => e.key).sort());
+    it('declares the docs routes, and only those, as development-only', () => {
         expect(routes.filter(r => r.devOnly).map(key).sort())
-            .toEqual(fixture.filter(e => e.dev).map(e => e.key).sort());
-    });
-
-    it('declares exactly what the pre-migration router registered, method and path', () => {
-        expect(declared).toEqual(previousTable().map(r => r.key).sort());
+            .toEqual(['GET /async-docs.json', 'GET /docs', 'GET /docs.json']);
     });
 
     it('has no duplicate (method, path) pairs', () => {
@@ -124,23 +90,16 @@ describe('route registry: per-route authorization (SECURITY BOUNDARY)', () => {
         expect(Object.keys(EXPECTED_AUTHORIZATION).sort()).toEqual(routes.map(key).sort());
     });
 
-    it('maps every route to the controller action that owned it', () => {
-        const owners = Object.fromEntries(previousTable().map(r => [r.key, r.owner]));
-        for (const [routeKey, expected] of Object.entries(EXPECTED_AUTHORIZATION)) {
-            expect({ routeKey, owner: owners[routeKey] }).toEqual({ routeKey, owner: expected.owner });
-        }
-    });
-
-    it('declares on every route exactly the authorization its controller enforced', () => {
+    it('declares on every route exactly the expected authorization', () => {
         for (const route of routes) {
             expect({ route: key(route), authorize: route.authorize })
                 .toEqual({ route: key(route), authorize: EXPECTED_AUTHORIZATION[key(route)].authorize });
         }
     });
 
-    it('leaves only the previously public routes unauthenticated', () => {
+    it('leaves only the intended public routes unauthenticated', () => {
         // Routes that run NO user check before the handler. POST /mat/:matCode/join
-        // and GET /mat/:matId were public before the migration, intentionally.
+        // and GET /mat/:matId are public on purpose.
         const unauthenticated = routes
             .filter(r => r.authorize.level === 'public' || (r.authorize.scope === 'mat' && r.authorize.level === 'view'))
             .map(key)
@@ -215,3 +174,4 @@ describe('route registry: no reflection', () => {
         }
     });
 });
+

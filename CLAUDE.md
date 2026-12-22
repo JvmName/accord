@@ -285,7 +285,7 @@ WebSocket authentication uses `socket.handshake.auth.apiToken`.
 1. Declare the route with `defineRoute` in `/server/src/http/routes/<domain>.ts`: method, path, `authorize` gate, request schemas (`routes/requests.ts`), response, handler. Add it to the list in `routes/index.ts`
 2. Put multi-step changes in a service (`/server/src/services/`), not in the handler
 3. Return the payload from the handler; the envelope (`{ data, status }`) is added for you. Refuse with `ctx.renderErrors({ field: ['message'] }, status?)`
-4. Add the response schema in `/server/src/contract/`, run `bun run generate:openapi`, and add the route to `test/characterization/fixtures/routeTable.txt` and the authorization matrix (`routeTable.test.ts` and `authorizationParity.test.ts` fail until you do)
+4. Add the response schema in `/server/src/contract/`, run `bun run generate:openapi`, and add the route to `test/fixtures/route-table.txt` and its expected authorization to `test/http/routeTable.test.ts` (that test fails until you do), plus a case in `test/characterization/authorization.test.ts`
 5. Update `/server/README.md` if the endpoint is client-facing, and capture a golden for it
 
 ## Kotlin/Wasm JS Interop (wasmJsMain)

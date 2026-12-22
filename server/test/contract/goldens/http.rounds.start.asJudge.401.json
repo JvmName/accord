@@ -1,7 +1,7 @@
 {
   "name": "http.rounds.start.asJudge.401",
   "route": "POST /match/{matchId}/rounds",
-  "why": "RoundsController#authenticateMatch authorizes \"manage\" for EVERY action, so judges are refused on all round routes.",
+  "why": "Every round route requires \"manage\", so judges are refused on all of them.",
   "request": {
     "method": "POST",
     "path": "/match/<match:toStartRound>/rounds",
