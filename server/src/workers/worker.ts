@@ -5,16 +5,15 @@
  */
 import { present } from '../domain/present';
 import type { io as ioFunction, Socket as ClientSocket } from 'socket.io-client';
-import type { Logger } from 'pino';
 import type { z } from 'zod';
 import { socketPayloads, type SocketEvent } from '../contract/websocket';
 import { loadConfig } from '../config';
 import { createLazyDb } from '../db';
 import type { DbOrTx } from '../db/repositories/internal';
 import { WireContractError, wireValidationEnabled } from '../serialize';
+import { logger } from '../../lib/logger';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { logger }: { logger: Logger } = require('../../lib/logger');
 // Required, not imported: `import` resolves to the package's ESM build, a
 // different module from the CommonJS one that `require` (and so every test
 // that mocks `require.resolve('socket.io-client')`) gets.

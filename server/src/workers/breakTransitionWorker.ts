@@ -3,7 +3,6 @@
  * emits `break.ended` with the match as it is after the new round opened.
  */
 import { present } from '../domain/present';
-import type { Logger } from 'pino';
 import { findMatchGraph, findMatchesInBreak, updateMatch } from '../db/repositories/matches';
 import type { Match } from '../db/types';
 import { serializeMatch, type MatchRenderOptions } from '../serialize';
@@ -11,8 +10,7 @@ import { startRound } from '../services/matchLifecycle';
 import { EVENTS } from '../ws/workerWebSocket';
 import { Worker } from './worker';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 const RENDER_OPTIONS: MatchRenderOptions = { includeMat: true, includeMatchJudges: true, includeRounds: true };
 

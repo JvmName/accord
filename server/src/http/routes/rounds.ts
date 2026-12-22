@@ -22,8 +22,7 @@ import { defineRoute } from '../route';
 import { MATCH_WITHOUT_JUDGES, renderMatch } from './matchPayload';
 import { matchIdParams, roundResultBody } from './requests';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger } = require('../../../lib/logger');
+import { logger } from '../../../lib/logger';
 
 const UNPROCESSABLE = 422;
 

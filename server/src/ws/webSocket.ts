@@ -5,7 +5,6 @@
  * The handshake and every event argument are client-supplied JSON, so the
  * lookups below accept `unknown` and match nothing unless it is a string.
  */
-import type { Logger } from 'pino';
 import type { DbOrTx } from '../db/repositories/internal';
 import { findMatchById } from '../db/repositories/matches';
 import { findUserByApiToken } from '../db/repositories/users';
@@ -13,8 +12,7 @@ import type { Match, User } from '../db/types';
 import { can, repositoryLoaders } from '../http/permissions';
 import { AbstractWebSocket, SocketAuthError } from './abstractWebSocket';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 /** The user an `auth.apiToken` identifies. Only a non-empty string can; any other JSON type matches nobody. */
 export async function findUserForToken(db: DbOrTx, token: unknown): Promise<User | null> {

@@ -9,7 +9,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Server as HttpServer } from 'http';
 import type { Server as IoServer, Socket } from 'socket.io';
-import type { Logger } from 'pino';
 import type { SocketEvent } from '../contract/websocket';
 import { createLazyDb } from '../db';
 import type { DbOrTx } from '../db/repositories/internal';
@@ -17,10 +16,10 @@ import type { SocketHost } from './abstractWebSocket';
 import { SocketAuthError } from './abstractWebSocket';
 import { WebSocket } from './webSocket';
 import { WorkerWebSocket } from './workerWebSocket';
+import { CONSTANTS } from '../../lib/constants';
+import { logger } from '../../lib/logger';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const CONSTANTS                      = require('../../lib/constants');
-const { logger }: { logger: Logger } = require('../../lib/logger');
 // Required, not imported, so this is the same CommonJS module tests mock or spy on.
 const { Server }: { Server: typeof IoServer } = require('socket.io');
 /* eslint-enable @typescript-eslint/no-require-imports */

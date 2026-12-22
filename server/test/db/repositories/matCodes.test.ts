@@ -12,9 +12,8 @@ beforeEach(() => { db = freshDb(); seedBase(db); });
 afterEach(() => db.$client.close());
 
 describe('module format (require() smoke test)', () => {
-    it('src/domain/matCode.ts is CommonJS: require() returns the plain export object', () => {
+    it('src/domain/matCode.ts exports exactly its constants and predicates', () => {
         expect(Object.keys(matCode).sort()).toEqual(['CODE_REGEXP', 'ROLES', 'isAdminCode', 'isMatCode', 'isViewerCode']);
-        expect(matCode.default).toBeUndefined();
     });
 
     it('every repository module and transaction.ts load through require()', () => {

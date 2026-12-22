@@ -3,12 +3,11 @@
  * as pure functions; these methods adapt the ruleset's parameters (tech-fall
  * thresholds) onto them.
  */
-import type { Competitor, Judge, PauseInput, RoundStatusInput, Rules, ScoredVoteInput, ScoringModule } from '../types';
+import { determineRoundResult, scoreRidingTime } from '../scoring';
+import type { Competitor, Judge, PauseInput, RoundStatusInput, Rules, ScoredVoteInput } from '../types';
 
-const { scoreRidingTime, determineRoundResult }: ScoringModule = require('../scoring');
 
-
-const RDojoKombatRules: Rules = {
+export const RDojoKombatRules: Rules = {
     maxRounds: 3,
     roundDurations: [180, 120, 60],
     breakDurations: [60, 60],
@@ -37,7 +36,3 @@ const RDojoKombatRules: Rules = {
 
 };
 
-
-module.exports = {
-    RDojoKombatRules
-}

@@ -15,8 +15,7 @@ import { defineRoute } from '../route';
 import { MATCH_WITHOUT_JUDGES, renderMatch } from './matchPayload';
 import { endRidingTimeQuery, matchIdParams, startRidingTimeBody } from './requests';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger } = require('../../../lib/logger');
+import { logger } from '../../../lib/logger';
 
 export const postStartRidingTime = defineRoute({
     method:    'post',

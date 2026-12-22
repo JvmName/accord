@@ -14,11 +14,8 @@ import { assertImplemented, registerRoutes } from './router';
 import { routes } from './routes';
 import { generatedOpenApiDocument } from './routes/system';
 import { WebSocketServer } from '../ws/webSocketServer';
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const CONSTANTS           = require('../../lib/constants');
-const { logger }          = require('../../lib/logger');
-/* eslint-enable @typescript-eslint/no-require-imports */
+import { CONSTANTS } from '../../lib/constants';
+import { logger } from '../../lib/logger';
 
 /** Set to `0` to turn the DEV OpenAPI validator off, or `1` to turn it on outside development (tests). */
 export const OPENAPI_VALIDATION_ENV = 'ACCORD_OPENAPI_VALIDATION';

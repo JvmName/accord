@@ -8,15 +8,11 @@ import { transaction } from '../../db/transaction';
 import { findMatchGraphsByIds } from '../../db/repositories/matches';
 import { findIncompleteMatchesForMat, findMatJudges, insertMat } from '../../db/repositories/mats';
 import type { MatchGraph } from '../../db/repositories/matches';
-import type { MatCodeModule } from '../../domain/types';
+import * as MatCodes from '../../domain/matCode';
 import { serializeMat } from '../../serialize';
+import { WordGenerator } from '../../../lib/external_api/word_generator';
 import { defineRoute } from '../route';
 import { createMatBody, matIdParams } from './requests';
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const MatCodes: MatCodeModule = require('../../domain/matCode');
-const { WordGenerator } = require('../../../lib/external_api/word_generator');
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 /** Words in a generated mat code (`morning.coffee.bicycle`). */
 const MAT_CODE_WORDS = 3;

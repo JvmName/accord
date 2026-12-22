@@ -6,10 +6,8 @@
  *
  * Pure: no imports outside `src/domain`.
  */
-import type { Judge, PauseInput, RidingTimeModule, RidingTimeVoteInput } from './types';
-
-// This module is CommonJS (`module.exports` below), so it cannot use `import`.
-const { present }: typeof import('./present') = require('./present');
+import { present } from './present';
+import type { Judge, PauseInput, RidingTimeVoteInput } from './types';
 
 type CalcEvent =
     | { time: Date; type: 'voteStart' | 'voteEnd'; vote: RidingTimeVoteInput }
@@ -173,8 +171,4 @@ function calculateRidingTime(votes: RidingTimeVoteInput[], judges: readonly Judg
 }
 
 
-const ridingTime: RidingTimeModule = {
-    calculateRidingTime
-};
-
-module.exports = ridingTime;
+export { calculateRidingTime };

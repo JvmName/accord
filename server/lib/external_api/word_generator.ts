@@ -870,6 +870,4 @@ class WordGenerator {
 }
 
 
-module.exports = {
-    WordGenerator
-}
+export { WordGenerator };
