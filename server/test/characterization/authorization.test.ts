@@ -13,7 +13,6 @@
  * 'unauthorized' }. "Allow" means the request reached the action, which is
  * asserted as a specific non-401 status.
  *
- * The same table is written to test/fixtures/authz-matrix.txt.
  *
  * Some assertions pin deliberate behavior: unauthenticated mat reads, and
  * judges unable to pause despite the `pause` permission existing for them.
@@ -393,8 +392,7 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
         });
 
 
-        // RoundsController#authenticateMatch authorizes 'manage' for EVERY
-        // action on the controller, so round administration is master-only.
+        // Every rounds route requires 'manage', so round administration is master-only.
         it('DENIES a match judge every round-administration route', async () => {
             const match = await createStartedMatch(world);
 
@@ -495,9 +493,8 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
         });
 
 
-        // ORDERING: RidingTimeVoteController#authenticateMatch checks for an
-        // active round BEFORE authorize('judge'), so with no open round even an
-        // unauthorized actor receives 400 rather than 401.
+        // ORDERING: the open-round check comes BEFORE the judge check, so with
+        // no open round even an unauthorized actor receives 400 rather than 401.
         it('returns 400 (not 401) when there is no active round, even for a non-judge', async () => {
             const match = await createMatch(world);   // created but never started
 

@@ -21,7 +21,6 @@ instrument.
 
 | File | Pins |
 |---|---|
-| `routeTable.test.ts` | The complete set of registered `(METHOD, path)` pairs, plus the count, against `fixtures/routeTable.txt`, and cross-checked against `../fixtures/route-table.txt` |
 | `authorization.test.ts` | `(actor role, action, resource state) → allow \| deny`, driven over real HTTP |
 | `workers/techFallTracker.test.ts` | Tech-fall detection ends the round and emits `round.tech-fall`; no-op below threshold; no double-end |
 | `workers/breakTransition.test.ts` | Expired break starts the next round and emits `break.ended`; unexpired break is a no-op; an ended match never gets a fourth round |

@@ -547,8 +547,7 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    'POST', `/match/${IDS['match:toStartRound']}/rounds`, { as: 'creator' });
 
         await http('http.rounds.start.asJudge.401', 'POST /match/{matchId}/rounds',
-                   'RoundsController#authenticateMatch authorizes "manage" for EVERY action, so judges '
-                   + 'are refused on all round routes.',
+                   'Every round route requires "manage", so judges are refused on all of them.',
                    'POST', `/match/${IDS['match:toStartRound']}/rounds`, { as: 'judgeA' });
 
         await http('http.rounds.start.unknownMatch.404', 'POST /match/{matchId}/rounds',
@@ -687,8 +686,7 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    'DELETE', `/match/${IDS['match:toVote']}/ridingTime?rider=red`, { as: 'judgeA' });
 
         await http('http.ridingTime.end.noOpenRound.400', 'DELETE /match/{matchId}/ridingTime',
-                   'RidingTimeVoteController#authenticateMatch rejects with a 400 (not 404/401) when the '
-                   + 'match has no active round.',
+                   'A 400 (not 404/401) when the match has no active round.',
                    'DELETE', `/match/${IDS['match:notStarted']}/ridingTime?rider=red`, { as: 'judgeA' });
 
         await http('http.ridingTime.start.unknownMatch.404', 'POST /match/{matchId}/ridingTime',

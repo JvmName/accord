@@ -35,7 +35,7 @@ export async function findMatJudges(db: DbOrTx, matId: string): Promise<User[]> 
 
 /**
  * `mat.getViewers()` and `mat.getViewers({where: {id: userId}})` (the
- * "already a viewer?" check in `UsersController#addAsViewer`). Same join and
+ * "already a viewer?" check when someone joins). Same join and
  * ordering rules as `findMatJudges`.
  */
 export async function findMatViewers(db: DbOrTx, matId: string, filter: { userId?: string } = {}): Promise<User[]> {

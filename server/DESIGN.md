@@ -39,7 +39,7 @@ The client (`app/shared/.../network/`) decodes these bytes exactly; `test/contra
 
 - **Only the master pauses or resumes.** The `pause` permission grants judges as well as the match creator, but every route that uses it checks `manage` first.
 - **A mat's page is public:** `GET /mat/:matId` takes no token. `POST /mat/:matCode/join` takes none either; it creates the user and returns its token. `GET /match/:id` needs a token.
-- **Gate order is observable.** 401 comes before 404 comes before 400, and `test/http/authorizationParity.test.ts` replays the whole matrix (`test/fixtures/authz-matrix.txt`) with grants and denies.
+- **Gate order is observable.** 401 comes before 404 comes before 400, and `test/characterization/authorization.test.ts` replays the allow/deny matrix over real HTTP, and `test/http/authorizationGates.test.ts` pins the gate order and edge cases.
 - **WebSockets.** A client authenticates with `auth.apiToken`; the worker with `query.workerToken`, which must equal the server's worker token (compared in constant time). Anything else gets a `connect_error` (`unauthorized`). Clients can only `match.join` and `match.leave`; a join needs a user and a string id. Payloads are the same safe `Match` shape the HTTP routes render.
 
 ## Data

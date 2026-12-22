@@ -624,8 +624,7 @@ async function seedInto(db: Db, clock: Clock): Promise<Fixtures> {
     // --- mat:join extras ------------------------------------------------------
     // An in-progress match with exactly ONE judge, on its own mat so the
     // mat:join goldens above are unaffected. Joining mat:solo with the admin
-    // code hits UsersController#addAsJudge's "cannot join a solo match in
-    // progress" branch. Leaving it again exercises the judge-removal path that
+    // code hits the "cannot join a solo match in progress" branch of the join. Leaving it again exercises the judge-removal path that
     // closes an open riding-time vote and drops the judge from the live match.
     matches.soloJudge = await makeMatch(db, clock, {
         key: 'match:soloJudge', at: at(230), matId: mats.solo.id,
