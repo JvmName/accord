@@ -3,21 +3,17 @@
  * for that round number, then emits `round.tech-fall` once.
  */
 import { present } from '../domain/present';
-import type { Logger } from 'pino';
 import { findMatchGraph, findMatchGraphsByIds, type MatchGraph } from '../db/repositories/matches';
 import { findOpenRounds } from '../db/repositories/rounds';
 import type { Round } from '../db/types';
-import type { Rules } from '../domain/types';
 import { roundOutcome, serializeMatch } from '../serialize';
 import { tryEndRound } from '../services/matchLifecycle';
 import { EVENTS } from '../ws/workerWebSocket';
 import { Worker } from './worker';
 
-/* eslint-disable @typescript-eslint/no-require-imports */
-const CONSTANTS                                         = require('../../lib/constants');
-const { logger }: { logger: Logger }                    = require('../../lib/logger');
-const { RDojoKombatRules }: { RDojoKombatRules: Rules } = require('../domain/rules');
-/* eslint-enable @typescript-eslint/no-require-imports */
+import { CONSTANTS } from '../../lib/constants';
+import { logger } from '../../lib/logger';
+import { RDojoKombatRules } from '../domain/rules';
 
 const rules = RDojoKombatRules;
 

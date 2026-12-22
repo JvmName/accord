@@ -20,13 +20,7 @@ import { findMatchJudges } from '../db/repositories/matches';
 import { findMatById } from '../db/repositories/mats';
 import type { DbOrTx } from '../db/repositories/internal';
 import type { Mat, MatCode, Match, User } from '../db/types';
-import type { MatCodeModule } from '../domain/types';
-
-// `src/domain/matCode.ts` is CommonJS (`module.exports = ...`), like the rest
-// of `src/domain`; `require` keeps its runtime shape and the type comes from
-// the shared module type.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const MatCodes: MatCodeModule = require('../domain/matCode');
+import * as MatCodes from '../domain/matCode';
 
 /** Actions a mat scope accepts. */
 export type MatAction = 'assign' | 'create a match' | 'create' | 'be assigned judge' | 'view';

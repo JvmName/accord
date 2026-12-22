@@ -28,14 +28,14 @@
 import type { Match as WireMatch, Round as WireRound, User as WireUser } from '../contract';
 import type { MatchGraph } from '../db/repositories/matches';
 import type { User } from '../db/types';
-import type { Competitor, Rules, ScoringModule } from '../domain/types';
+import type { Competitor } from '../domain/types';
 import { serializeMat } from './mat';
 import { roundOutcome, serializeRound } from './round';
 import { serializeNullableUser, serializeUser } from './user';
 import { resolveNow, wireTime, type ClockOptions } from './values';
 
-const { RDojoKombatRules }: { RDojoKombatRules: Rules } = require('../domain/rules');
-const { getMatchWinner }: ScoringModule                 = require('../domain/scoring');
+import { RDojoKombatRules } from '../domain/rules';
+import { getMatchWinner } from '../domain/scoring';
 
 const rules = RDojoKombatRules;
 

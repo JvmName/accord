@@ -24,14 +24,13 @@
 import type { Round as WireRound, User as WireUser } from '../contract';
 import type { MatchGraph, RoundWithActivity } from '../db/repositories/matches';
 import type { RoundPause, User } from '../db/types';
-import type { RoundResult, RoundScore, Rules, ScoringModule } from '../domain/types';
+import type { RoundResult, RoundScore } from '../domain/types';
 import { present } from '../domain/present';
 import { serializeUser } from './user';
 import { resolveNow, wireTime, type ClockOptions } from './values';
 
-// CommonJS domain modules, typed at the require (as src/services does).
-const { RDojoKombatRules }: { RDojoKombatRules: Rules } = require('../domain/rules');
-const { getRoundResult }: ScoringModule                 = require('../domain/scoring');
+import { RDojoKombatRules } from '../domain/rules';
+import { getRoundResult } from '../domain/scoring';
 
 /** `Match#rules` / `Round#rules`: the only ruleset. */
 const rules = RDojoKombatRules;

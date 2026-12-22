@@ -233,7 +233,6 @@ Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedInd
 - `mock.module('somepkg', …)` with a **bare package specifier silently does nothing.** Use `mock.module(require.resolve('somepkg'), …)`.
 - **A TS `import` of a package with both CJS and ESM builds is a different module from `require()` of it** (`socket.io`, `socket.io-client`), so the mock above misses it. `src/workers/worker.ts` and `src/ws/webSocketServer.ts` therefore `require()` those two packages. Keep `require()` for any package a test mocks.
 - A module whose CJS export is a bare function can't be mocked at all — prime `require.cache` instead. Export named bindings from new mockable seams.
-- A TS file that mixes `import` with `module.exports` fails under bun ("Cannot use import statement with CommonJS-only features"). `src/domain/*` and `lib/{constants,logger}` are CommonJS and use `require` for their own dependencies.
 - `spyOn(target, prop, 'get')` is unimplemented — use `spyOnGetter()` from `test/helpers/spy.ts`.
 - `expect(asyncFn).rejects` needs a promise: `expect((async () => { … })()).rejects`.
 - `new mockFn()` returns the mock's return value, not a fresh instance.

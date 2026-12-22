@@ -1,9 +1,7 @@
 /**
  * Row types inferred from the Drizzle schema.
  *
- * Types-only: always pulled in with `import type`, so it is erased at runtime
- * and bun never loads it (same convention as `src/domain/types.ts`, which is
- * why it may use `export` while the runtime modules stay CommonJS).
+ * Types-only: always pulled in with `import type`, so it is erased at runtime.
  *
  * `X` is a row as selected; `NewX` is what an insert accepts (columns with an
  * app-side `$defaultFn`/`default` become optional).

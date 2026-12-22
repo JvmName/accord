@@ -3,7 +3,6 @@
  * reached the round's duration), then emits `match.update`.
  */
 import { present } from '../domain/present';
-import type { Logger } from 'pino';
 import { findMatchGraph, findMatchGraphsByIds, type MatchGraph } from '../db/repositories/matches';
 import { findOpenRounds } from '../db/repositories/rounds';
 import type { Round } from '../db/types';
@@ -12,8 +11,7 @@ import { tryEndRound } from '../services/matchLifecycle';
 import { EVENTS } from '../ws/workerWebSocket';
 import { Worker } from './worker';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 export class RoundTimerWorker extends Worker {
     async performJob(): Promise<void> {

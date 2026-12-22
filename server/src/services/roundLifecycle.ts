@@ -12,14 +12,11 @@ import type { DbOrTx } from '../db/repositories/internal';
 import { findMatchById, updateMatch } from '../db/repositories/matches';
 import { claimRoundEnd, findCurrentPause, findMatchRounds, insertRoundPause, resumeOpenPauses, setPauseResumed, updateRound } from '../db/repositories/rounds';
 import { findOpenRoundVotes } from '../db/repositories/votes';
-import type { Rules } from '../domain/types';
 import { closeMatch, competitorForColor } from './matchLifecycle';
 import { endVote } from './ridingTimeVotes';
-import type { Logger } from 'pino';
 
-// CommonJS modules (`module.exports`), typed at the require, as src/domain does.
-const { RDojoKombatRules }: { RDojoKombatRules: Rules } = require('../domain/rules');
-const { logger }: { logger: Logger }                    = require('../../lib/logger');
+import { RDojoKombatRules } from '../domain/rules';
+import { logger } from '../../lib/logger';
 
 /** `Match#rules` / `Round#rules`: the only ruleset. */
 const rules = RDojoKombatRules;

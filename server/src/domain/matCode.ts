@@ -1,12 +1,8 @@
 /**
  * Mat-code constants and predicates: the code-vs-id discrimination.
  *
- * Pure: no DB, no imports outside `src/domain`. CommonJS runtime with a
- * type-only import as module marker (same convention as `ridingTime.ts` /
- * `scoring.ts`).
+ * Pure: no DB, no imports outside `src/domain`..
  */
-import type { MatCodeModule } from './types';
-
 /**
  * A mat code is exactly three dotted word runs (`morning.coffee.bicycle`).
  * Anchored: it used to match a dotted triple anywhere in the string
@@ -33,12 +29,4 @@ function isViewerCode(code: { role: string }): boolean {
     return code.role == ROLES.VIEWER;
 }
 
-const matCode: MatCodeModule = {
-    CODE_REGEXP,
-    ROLES,
-    isMatCode,
-    isAdminCode,
-    isViewerCode,
-};
-
-module.exports = matCode;
+export { CODE_REGEXP, ROLES, isMatCode, isAdminCode, isViewerCode };
