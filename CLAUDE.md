@@ -368,16 +368,16 @@ NEVER run these via Bash. Always use run_task MCP tool.
 
 ## Deployment
 
-One VPS runs everything (`/deploy`): Docker Compose with the API image (the web process, which starts its supervised worker, plus SQLite on a host directory) and Caddy, which terminates TLS, proxies the API hostname and serves the web client's static files. `deploy/README.md` is the runbook; `deploy/ansible/site.yml` prepares a fresh box.
+One VPS runs everything (`/deploy`): Docker Compose with the API image (the web process, which starts its supervised worker, plus SQLite on a host directory) and Caddy, which terminates TLS, proxies the API hostname and serves the web client's static files. `deploy/README.md` is the runbook; `deploy/ansible/site.yml` prepares a fresh box (run from a laptop, once a season).
 
 - **API** (`.github/workflows/server-deploy.yml`): triggers on a `server/package.json` change to `main` (version bump). It runs the tests, builds `server/Dockerfile`, pushes `ghcr.io/<owner>/accord-server:<version>` and, if the repository variable `VPS_HOST` is set, deploys it over SSH (`docker compose pull && up -d`) and waits for the container to be healthy. The container runs `bun run bin/migrate.ts` before the server starts.
 - **Web client** (`.github/workflows/android-release.yml`, `web-deploy` job): triggers alongside the Android release on an `app/gradle.properties` change. It builds `:shared:wasmJsBrowserDistribution`, copies the files into `/srv/web/releases/<sha>` and points `/srv/web/current` at them. Also gated on `VPS_HOST`, so a version bump while no server exists still builds and releases.
 - **Version bumping**: `VERSION_NAME` and `VERSION_CODE` in `app/gradle.properties` are the single source of truth for the app version. They flow into `androidApp` `versionName`/`versionCode`, the shared `BuildConfig.VERSION_NAME` (displayed in the UI on `MainContent`), and the GHA release tag. To cut a new release, bump both values there. The API server version is separately managed via `server/package.json`.
-- **GitHub settings**: variables `VPS_HOST` (empty or unset turns deploys off), `VPS_USER` (default `deploy`) and `VPS_KNOWN_HOSTS`; secret `DEPLOY_SSH_KEY`.
+- **GitHub settings**: repository variables `VPS_HOST` (empty or unset turns deploys off), `VPS_USER` (default `deploy`) and `VPS_KNOWN_HOSTS`; environment `production` with the secret `DEPLOY_SSH_KEY`.
 - **CSP for WebAssembly**: the web block of `deploy/Caddyfile` must include `'wasm-unsafe-eval'` in `script-src`, or the browser will block `.wasm` instantiation. The browser error is `CompileError: call to WebAssembly.instantiateStreaming() blocked by CSP`.
 - **CORS**: the API allows `http://localhost:8080` for local dev and reads `WEB_ORIGIN` for the production web client (set from `WEB_HOST` in `deploy/compose.yaml`).
 - **Monitoring**: `GET /system/healthCheck` answers 503 while the worker is not connected; point an external uptime monitor at it and at the web hostname.
-- **Clients**: release builds call `https://rdk.api.jvmname.dev` (`BASE_URL` in `app/shared/build.gradle.kts`). `-Paccord.baseUrl=...` points a build elsewhere.
+- **Clients**: release builds call `https://api.rdk.d5a.dev` (the web client is `https://rdk.d5a.dev`) (`BASE_URL` in `app/shared/build.gradle.kts`). `-Paccord.baseUrl=...` points a build elsewhere.
 
 ## Plans
 

@@ -248,21 +248,21 @@ buildConfig {
     sourceSets.named("jvmMain") {
         buildConfigField(
             "BASE_URL",
-            baseUrl(release = "https://rdk.api.jvmname.dev", debug = "http://localhost:3000")
+            baseUrl(release = "https://api.rdk.d5a.dev", debug = "http://localhost:3000")
         )
     }
 
     sourceSets.named("androidMain") {
         buildConfigField(
             "BASE_URL",
-            baseUrl(release = "https://rdk.api.jvmname.dev", debug = "http://[fec0::2]:3000")
+            baseUrl(release = "https://api.rdk.d5a.dev", debug = "http://[fec0::2]:3000")
         )
     }
 
     sourceSets.named("wasmJsMain") {
         buildConfigField(
             "BASE_URL",
-            baseUrl(release = "https://rdk.api.jvmname.dev", debug = "http://localhost:3000")
+            baseUrl(release = "https://api.rdk.d5a.dev", debug = "http://localhost:3000")
         )
     }
 }
