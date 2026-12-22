@@ -8,7 +8,7 @@ import dev.jvmname.accord.domain.control.rounds.MatchConfig
 import dev.jvmname.accord.domain.control.rounds.RoundEvent
 import dev.jvmname.accord.domain.control.rounds.RoundInfo
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,7 +28,7 @@ class SoloMatchSessionTechFallAutoEndTest {
         val fakeAudioFactory = RoundAudioFeedbackHelper.Factory { roundEvent ->
             RoundAudioFeedbackHelper(roundEvent, testScope)
         }
-        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, fakeFactory, fakeAudioFactory)
+        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, soloTestMatch(), FakeMatchManager(), fakeFactory, fakeAudioFactory)
     }
 
     @Test
@@ -41,11 +41,11 @@ class SoloMatchSessionTechFallAutoEndTest {
         val collectJob = launch { session.roundEvent.collect { roundStates.add(it?.state) } }
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // 72 ticks = 24 points = Round 1 maxPoints → tech fall
         repeat(72) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         val endedCount = roundStates.count { it == RoundEvent.RoundState.ENDED }
         assertEquals(1, endedCount, "Round should have ended exactly once via tech fall")
@@ -61,15 +61,15 @@ class SoloMatchSessionTechFallAutoEndTest {
 
         // Advance to Round 2 manually
         session.startRound()  // Round 1 STARTED
-        advanceUntilIdle()
+        runCurrent()
         session.endRound()    // Round 1 ENDED
-        advanceUntilIdle()
+        runCurrent()
         session.startRound()  // Break 1 STARTED
-        advanceUntilIdle()
+        runCurrent()
         session.endRound()    // Break 1 ENDED
-        advanceUntilIdle()
+        runCurrent()
         session.startRound()  // Round 2 STARTED (score resets here)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(2, session.roundEvent.value?.roundNumber)
         assertIs<RoundInfo.Round>(session.roundEvent.value?.round)
@@ -79,7 +79,7 @@ class SoloMatchSessionTechFallAutoEndTest {
 
         // 48 ticks = 48 seconds = 16 points = Round 2 maxPoints → tech fall
         repeat(48) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         val endedCount = roundStates.count { it == RoundEvent.RoundState.ENDED }
         assertEquals(1, endedCount, "Round 2 should have ended exactly once via tech fall")
@@ -97,11 +97,11 @@ class SoloMatchSessionTechFallAutoEndTest {
         val collectJob = launch { session.roundEvent.collect { roundStates.add(it?.state) } }
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // Emit well past the tech fall threshold to trigger multiple score updates above threshold
         repeat(90) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         // The auto-end mechanism uses runningFold tracking prev==null && current!=null,
         // so it fires exactly once regardless of how many score updates exceed the threshold
@@ -118,28 +118,28 @@ class SoloMatchSessionTechFallAutoEndTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // Accumulate some points (not enough for tech fall)
         repeat(6) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(2, session.score.value.redPoints)
 
         // Manually end round — no tech fall win set
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // Move to Break then start Round 2 (score resets on Round STARTED after Break ENDED)
         session.startRound()  // Break 1 STARTED
-        advanceUntilIdle()
+        runCurrent()
         session.endRound()    // Break 1 ENDED
-        advanceUntilIdle()
+        runCurrent()
 
         val roundStates = mutableListOf<RoundEvent.RoundState?>()
         val collectJob = launch { session.roundEvent.collect { roundStates.add(it?.state) } }
 
         session.startRound()  // Round 2 STARTED — score resets to 0, techFallWin = null
-        advanceUntilIdle()
+        runCurrent()
 
         // No ENDED should have fired for round 2 spuriously
         val endedCount = roundStates.count { it == RoundEvent.RoundState.ENDED }
