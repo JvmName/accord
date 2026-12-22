@@ -5,7 +5,7 @@ import dev.jvmname.accord.domain.control.ButtonEvent
 import dev.jvmname.accord.domain.control.RoundAudioFeedbackHelper
 import dev.jvmname.accord.domain.control.ScoreHapticFeedbackHelper
 import dev.jvmname.accord.domain.control.rounds.MatchConfig
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,7 +24,7 @@ class SoloMatchSessionScoreTest {
         val fakeAudioFactory = RoundAudioFeedbackHelper.Factory { roundEvent ->
             RoundAudioFeedbackHelper(roundEvent, testScope)
         }
-        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, fakeFactory, fakeAudioFactory)
+        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, soloTestMatch(), FakeMatchManager(), fakeFactory, fakeAudioFactory)
     }
 
     @Test
@@ -34,10 +34,10 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         repeat(3) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, session.score.value.redPoints)
         assertEquals(0, session.score.value.bluePoints)
@@ -50,10 +50,10 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         repeat(2) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(0, session.score.value.redPoints)
         assertEquals(0, session.score.value.bluePoints)
@@ -66,10 +66,10 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         repeat(9) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(3, session.score.value.redPoints)
         assertEquals(0, session.score.value.bluePoints)
@@ -82,17 +82,17 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // Red holds 3 ticks (1 point), then releases to reset activeControlTime
         repeat(3) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
         tracker.emit(ButtonEvent.Release(Competitor.Orange))
-        advanceUntilIdle()
+        runCurrent()
 
         // Blue holds 6 ticks (2 points), accumulating from a fresh session
         repeat(6) { tracker.emit(ButtonEvent.Holding(Competitor.Green)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, session.score.value.redPoints)
         assertEquals(2, session.score.value.bluePoints)
@@ -105,11 +105,11 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         // 72 ticks = 72 seconds = 24 points (72 / 3 = 24 = maxPoints for round 1)
         repeat(72) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(Competitor.Orange, session.score.value.techFallWin)
     }
@@ -121,10 +121,10 @@ class SoloMatchSessionScoreTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         repeat(72) { tracker.emit(ButtonEvent.Holding(Competitor.Green)) }
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(Competitor.Green, session.score.value.techFallWin)
     }
