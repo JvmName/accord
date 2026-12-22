@@ -3,7 +3,9 @@
  * and viewers. The admin code makes the caller a judge (of the mat, and of the
  * match in progress if there is one); the viewer code makes them a viewer.
  */
+import * as MatCodes from '../../domain/matCode';
 import { present } from '../../domain/present';
+import { logger } from '../../../lib/logger';
 import { routeResponses } from '../../contract/responses';
 import { joinMatRequestSchema } from '../../contract/requests';
 import { addMatchJudge, findMatchJudges, removeMatchJudge } from '../../db/repositories/matches';
@@ -21,7 +23,6 @@ import { insertUser } from '../../db/repositories/users';
 import { findOpenVoteForJudge } from '../../db/repositories/votes';
 import type { DbOrTx } from '../../db/repositories/internal';
 import type { Mat, MatCode, User } from '../../db/types';
-import type { MatCodeModule } from '../../domain/types';
 import { serializeMat, serializeUser, serializeUsers } from '../../serialize';
 import { endVote } from '../../services/ridingTimeVotes';
 import type { Rendered } from '../envelope';
@@ -29,11 +30,6 @@ import type { Subject } from '../permissions';
 import { defineRoute } from '../route';
 import type { ContextHelpers } from '../types';
 import { joinMatBody, matCodeParams } from './requests';
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const MatCodes: MatCodeModule = require('../../domain/matCode');
-const { logger } = require('../../../lib/logger');
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 /** The part of a handler context the membership commands use. */
 export type MembershipContext = Pick<ContextHelpers, 'db' | 'authorize' | 'renderErrors'> & {

@@ -4,8 +4,8 @@
  * SECURITY BOUNDARY. `test/http/permissions.test.ts` checks every grant and
  * deny over the full (action x scope x subject) grid against
  * `test/fixtures/frozen/permissions.jsonl`, and
- * `test/http/authorizationParity.test.ts` replays the authorization matrix over
- * HTTP against the route gates built on it.
+ * `test/characterization/authorization.test.ts` replays the authorization
+ * matrix over HTTP against the route gates built on it.
  *
  * The scope KIND is explicit (`Scope`, a tagged union), so dispatch never
  * depends on a runtime class. Creating a mat has no row yet and is its own
@@ -20,13 +20,7 @@ import { findMatchJudges } from '../db/repositories/matches';
 import { findMatById } from '../db/repositories/mats';
 import type { DbOrTx } from '../db/repositories/internal';
 import type { Mat, MatCode, Match, User } from '../db/types';
-import type { MatCodeModule } from '../domain/types';
-
-// `src/domain/matCode.ts` is CommonJS (`module.exports = ...`), like the rest
-// of `src/domain`; `require` keeps its runtime shape and the type comes from
-// the shared module type.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const MatCodes: MatCodeModule = require('../domain/matCode');
+import * as MatCodes from '../domain/matCode';
 
 /** Actions a mat scope accepts. */
 export type MatAction = 'assign' | 'create a match' | 'create' | 'be assigned judge' | 'view';

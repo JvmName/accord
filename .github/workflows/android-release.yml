@@ -149,6 +149,7 @@ jobs:
     needs: build
     if: needs.build.outputs.exists == 'false' && vars.VPS_HOST != ''
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Download wasm distribution

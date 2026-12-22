@@ -3,15 +3,13 @@
  * break, about once a second, and once more, immediately, when a match leaves
  * that set (it just ended), so judges see the ended state without waiting.
  */
-import type { Logger } from 'pino';
 import { findMatchGraphsByIds, findMatchesInBreak, type MatchGraph } from '../db/repositories/matches';
 import { findOpenRounds } from '../db/repositories/rounds';
 import { serializeMatch, type MatchRenderOptions } from '../serialize';
 import { EVENTS } from '../ws/workerWebSocket';
 import { MATCH_UPDATE_TICK_MS, Worker } from './worker';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 /** Minimum time between two regular broadcasts of the same match set. */
 export const BROADCAST_INTERVAL_MS = 1000;

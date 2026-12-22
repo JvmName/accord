@@ -24,10 +24,8 @@ import { findLastRound, insertRound } from '../db/repositories/rounds';
 import { findUserById } from '../db/repositories/users';
 import { CommandRefused } from './errors';
 import { finishRound } from './roundLifecycle';
-import type { Logger } from 'pino';
 
-// lib/logger.ts is CommonJS (`module.exports`), typed at the require.
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 
 /**

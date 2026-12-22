@@ -234,7 +234,6 @@ Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedInd
 - `mock.module('somepkg', …)` with a **bare package specifier silently does nothing.** Use `mock.module(require.resolve('somepkg'), …)`.
 - **A TS `import` of a package with both CJS and ESM builds is a different module from `require()` of it** (`socket.io`, `socket.io-client`), so the mock above misses it. `src/workers/worker.ts` and `src/ws/webSocketServer.ts` therefore `require()` those two packages. Keep `require()` for any package a test mocks.
 - A module whose CJS export is a bare function can't be mocked at all — prime `require.cache` instead. Export named bindings from new mockable seams.
-- A TS file that mixes `import` with `module.exports` fails under bun ("Cannot use import statement with CommonJS-only features"). `src/domain/*` and `lib/{constants,logger}` are CommonJS and use `require` for their own dependencies.
 - `spyOn(target, prop, 'get')` is unimplemented — use `spyOnGetter()` from `test/helpers/spy.ts`.
 - `expect(asyncFn).rejects` needs a promise: `expect((async () => { … })()).rejects`.
 - `new mockFn()` returns the mock's return value, not a fresh instance.
@@ -286,7 +285,7 @@ WebSocket authentication uses `socket.handshake.auth.apiToken`.
 1. Declare the route with `defineRoute` in `/server/src/http/routes/<domain>.ts`: method, path, `authorize` gate, request schemas (`routes/requests.ts`), response, handler. Add it to the list in `routes/index.ts`
 2. Put multi-step changes in a service (`/server/src/services/`), not in the handler
 3. Return the payload from the handler; the envelope (`{ data, status }`) is added for you. Refuse with `ctx.renderErrors({ field: ['message'] }, status?)`
-4. Add the response schema in `/server/src/contract/`, run `bun run generate:openapi`, and add the route to `test/characterization/fixtures/routeTable.txt` and the authorization matrix (`routeTable.test.ts` and `authorizationParity.test.ts` fail until you do)
+4. Add the response schema in `/server/src/contract/`, run `bun run generate:openapi`, and add the route to `test/fixtures/route-table.txt` and its expected authorization to `test/http/routeTable.test.ts` (that test fails until you do), plus a case in `test/characterization/authorization.test.ts`
 5. Update `/server/README.md` if the endpoint is client-facing, and capture a golden for it
 
 ## Kotlin/Wasm JS Interop (wasmJsMain)
@@ -368,16 +367,16 @@ NEVER run these via Bash. Always use run_task MCP tool.
 
 ## Deployment
 
-One VPS runs everything (`/deploy`): Docker Compose with the API image (the web process, which starts its supervised worker, plus SQLite on a host directory) and Caddy, which terminates TLS, proxies the API hostname and serves the web client's static files. `deploy/README.md` is the runbook; `deploy/ansible/site.yml` prepares a fresh box.
+One VPS runs everything (`/deploy`): Docker Compose with the API image (the web process, which starts its supervised worker, plus SQLite on a host directory) and Caddy, which terminates TLS, proxies the API hostname and serves the web client's static files. `deploy/README.md` is the runbook; `deploy/ansible/site.yml` prepares a fresh box (run from a laptop, once a season).
 
 - **API** (`.github/workflows/server-deploy.yml`): triggers on a `server/package.json` change to `main` (version bump). It runs the tests, builds `server/Dockerfile`, pushes `ghcr.io/<owner>/accord-server:<version>` and, if the repository variable `VPS_HOST` is set, deploys it over SSH (`docker compose pull && up -d`) and waits for the container to be healthy. The container runs `bun run bin/migrate.ts` before the server starts.
 - **Web client** (`.github/workflows/android-release.yml`, `web-deploy` job): triggers alongside the Android release on an `app/gradle.properties` change. It builds `:shared:wasmJsBrowserDistribution`, copies the files into `/srv/web/releases/<sha>` and points `/srv/web/current` at them. Also gated on `VPS_HOST`, so a version bump while no server exists still builds and releases.
 - **Version bumping**: `VERSION_NAME` and `VERSION_CODE` in `app/gradle.properties` are the single source of truth for the app version. They flow into `androidApp` `versionName`/`versionCode`, the shared `BuildConfig.VERSION_NAME` (displayed in the UI on `MainContent`), and the GHA release tag. To cut a new release, bump both values there. The API server version is separately managed via `server/package.json`.
-- **GitHub settings**: variables `VPS_HOST` (empty or unset turns deploys off), `VPS_USER` (default `deploy`) and `VPS_KNOWN_HOSTS`; secret `DEPLOY_SSH_KEY`.
+- **GitHub settings**: repository variables `VPS_HOST` (empty or unset turns deploys off), `VPS_USER` (default `deploy`) and `VPS_KNOWN_HOSTS`; environment `production` with the secret `DEPLOY_SSH_KEY`.
 - **CSP for WebAssembly**: the web block of `deploy/Caddyfile` must include `'wasm-unsafe-eval'` in `script-src`, or the browser will block `.wasm` instantiation. The browser error is `CompileError: call to WebAssembly.instantiateStreaming() blocked by CSP`.
 - **CORS**: the API allows `http://localhost:8080` for local dev and reads `WEB_ORIGIN` for the production web client (set from `WEB_HOST` in `deploy/compose.yaml`).
 - **Monitoring**: `GET /system/healthCheck` answers 503 while the worker is not connected; point an external uptime monitor at it and at the web hostname.
-- **Clients**: release builds call `https://rdk.api.jvmname.dev` (`BASE_URL` in `app/shared/build.gradle.kts`). `-Paccord.baseUrl=...` points a build elsewhere.
+- **Clients**: release builds call `https://api.rdk.d5a.dev` (the web client is `https://rdk.d5a.dev`) (`BASE_URL` in `app/shared/build.gradle.kts`). `-Paccord.baseUrl=...` points a build elsewhere.
 
 ## Plans
 

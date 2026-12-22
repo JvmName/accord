@@ -3,12 +3,10 @@
  * here: the worker emits a match payload, and this relays it unchanged to that
  * match's room.
  */
-import type { Logger } from 'pino';
 import type { SocketEvent } from '../contract/websocket';
 import { AbstractWebSocket } from './abstractWebSocket';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 export const EVENTS = {
     TECH_FALL:    'round.tech-fall',

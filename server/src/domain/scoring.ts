@@ -8,21 +8,18 @@
  *
  * Pure: no imports outside `src/domain`. Callers do the loading.
  */
+import { calculateRidingTime } from './ridingTime';
 import type {
     Competitor,
     Judge,
     PauseInput,
-    RidingTimeModule,
     RoundResult,
     RoundScore,
     RoundStatusInput,
     Rules,
     ScoredVoteInput,
-    ScoringModule,
     WinMethod,
 } from './types';
-
-const { calculateRidingTime }: RidingTimeModule = require('./ridingTime');
 
 
 /**
@@ -151,12 +148,10 @@ function getRoundResult<C extends Competitor>(rules: Rules,
 }
 
 
-const scoring: ScoringModule = {
+export {
     scoreRidingTime,
     determineRoundResult,
     getMatchWinner,
     getRoundScore,
     getRoundResult,
 };
-
-module.exports = scoring;

@@ -1,20 +1,26 @@
 # Deploying to a VPS
 
-One Ubuntu 24.04 VPS runs the API and the web client with Docker Compose and Caddy (TLS). The app is live about a month a year, so the box is built from this directory each season and thrown away afterwards.
+One Ubuntu 24.04 VPS runs the API (`api.rdk.d5a.dev`) and the web client (`rdk.d5a.dev`) with Docker Compose and Caddy (TLS). The app is live about a month a year, so the box is built from this directory each season and thrown away afterwards. GitHub Actions does the deploys.
+
+## One-time setup
+
+1. Fill in `ansible/vars.yml` (ACME email and the two public SSH keys) and commit it.
+2. GitHub: create the environment `production` (add a required reviewer if you want an approval before deploys) with the secret `DEPLOY_SSH_KEY`, the private half of `deploy_ssh_public_key`.
+3. Porkbun: add a `CNAME` record `api.rdk.d5a.dev` -> `rdk.d5a.dev`. It never changes.
 
 ## Each season
 
-1. **Create the VPS** with your SSH key.
-2. **DNS (Porkbun):** `A`/`AAAA` records for `rdk.api.jvmname.dev` and `rdk.jvmname.dev` pointing at the VPS.
-3. **Provision.** Fill in `ansible/vars.yml`, then (needs `ansible`):
+1. **Create the VPS** (Ubuntu 24.04) in OVH with your own SSH key. Note its IP.
+2. **DNS:** point the `A` record for `rdk.d5a.dev` at the IP (TTL 300). The CNAME follows it.
+3. **Provision** from your laptop (needs `ansible`):
    ```bash
-   ansible-playbook -i <ip>, -u <login user> -e @ansible/vars.yml ansible/site.yml
+   ansible-playbook -i <ip>, -u ubuntu -e @ansible/vars.yml ansible/site.yml
    ```
    It installs Docker, allows SSH keys only, sets up the firewall, `fail2ban`, automatic security updates, the `deploy` user, and a nightly database backup.
-4. **GitHub:** variables `VPS_HOST`, `VPS_KNOWN_HOSTS` (`ssh-keyscan <ip>`), optional `VPS_USER`; secret `DEPLOY_SSH_KEY`. Deploys only run while `VPS_HOST` is set.
+4. **GitHub:** set the repository variables `VPS_HOST` (the IP) and `VPS_KNOWN_HOSTS` (the output of `ssh-keyscan <ip>`; compare its fingerprint with the OVH console), and `VPS_USER` if it is not `deploy`. Deploys run only while `VPS_HOST` is set. It must be a repository variable, not an environment one.
 5. **Deploy:** bump the version in `server/package.json` (API) and `app/gradle.properties` (web client) on `main`.
-6. **Monitor:** one-minute checks (UptimeRobot or similar) on `https://rdk.api.jvmname.dev/system/healthCheck` and `https://rdk.jvmname.dev`, alerting by email or SMS. The health check answers 503 when the worker is not connected.
-7. **Try a client:** `./gradlew :shared:run -Paccord.baseUrl=https://rdk.api.jvmname.dev`
+6. **Monitor:** one-minute checks (UptimeRobot or similar) on `https://api.rdk.d5a.dev/system/healthCheck` and `https://rdk.d5a.dev`, alerting by email or SMS. The health check answers 503 when the worker is not connected.
+7. **Try a client:** `./gradlew :shared:run -Paccord.baseUrl=https://api.rdk.d5a.dev`
 
 ## First run on a real box
 
@@ -41,5 +47,4 @@ docker compose logs caddy
 
 - The nightly copy in `/srv/accord/backups` (7 days) is lost with the VPS. Use OVH snapshots, and copy it elsewhere before cancelling. The database starts empty each season.
 - Outside the season, installed apps and the web client cannot connect.
-- Installed release builds call `rdk.api.jvmname.dev`. To rename it, keep that name answering with a second site block in `Caddyfile`.
-- The playbook is syntax-checked and linted but has not run on a real VPS.
+- The playbook and the deploy workflows have not run against a real VPS.

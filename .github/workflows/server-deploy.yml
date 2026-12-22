@@ -56,10 +56,8 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-  # Builds and pushes the image on every new version. The deploy steps run only
-  # when the repository variable VPS_HOST is set, so a version bump while there
-  # is no server still builds, and still makes the release.
-  deploy:
+  # Builds and pushes the image on every new version, even while there is no server.
+  image:
     needs: prepare
     if: needs.prepare.outputs.exists == 'false'
     runs-on: ubuntu-latest
@@ -90,8 +88,21 @@ jobs:
             ${{ env.IMAGE }}:${{ env.VERSION }}
             ${{ env.IMAGE }}:latest
 
+  # Runs only while the repository variable VPS_HOST is set. It uses the
+  # `production` environment, which holds DEPLOY_SSH_KEY and can require an approval.
+  deploy:
+    needs: [prepare, image]
+    if: needs.prepare.outputs.exists == 'false' && vars.VPS_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TARGET: ${{ vars.VPS_USER || 'deploy' }}@${{ vars.VPS_HOST }}
+
+    steps:
       - name: Set up ssh
-        if: vars.VPS_HOST != ''
         run: |
           install -m 700 -d ~/.ssh
           echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
@@ -99,9 +110,6 @@ jobs:
           echo "${{ vars.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
       - name: Deploy
-        if: vars.VPS_HOST != ''
-        env:
-          TARGET: ${{ vars.VPS_USER || 'deploy' }}@${{ vars.VPS_HOST }}
         run: |
           # The token goes over stdin, so it never shows up in a process list.
           printf '%s' "${{ secrets.GITHUB_TOKEN }}" | ssh -i ~/.ssh/id_deploy "$TARGET" "
@@ -116,9 +124,6 @@ jobs:
           "
 
       - name: Wait until the server is healthy
-        if: vars.VPS_HOST != ''
-        env:
-          TARGET: ${{ vars.VPS_USER || 'deploy' }}@${{ vars.VPS_HOST }}
         run: |
           ssh -i ~/.ssh/id_deploy "$TARGET" '
             for i in $(seq 1 30); do
@@ -130,8 +135,8 @@ jobs:
           '
 
   release:
-    needs: [prepare, deploy]
-    if: needs.prepare.outputs.exists == 'false'
+    needs: [prepare, image, deploy]
+    if: ${{ !cancelled() && needs.prepare.outputs.exists == 'false' && needs.image.result == 'success' && needs.deploy.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,9 +1,6 @@
-import type { Logger } from 'pino';
-
-const { loadConfigOrExit } = require('../src/config');
-
-const pino      = require('pino');
-const CONSTANTS = require('./constants');
+import pino, { type Logger } from 'pino';
+import { loadConfigOrExit } from '../src/config';
+import { CONSTANTS } from './constants';
 
 const procName = loadConfigOrExit().PROC_NAME;
 
@@ -21,4 +18,4 @@ const transport = CONSTANTS.ENV == 'test' ? undefined : {
 const logger: Logger = pino({ level: CONSTANTS.LOG_LEVEL, transport });
 
 
-module.exports = { logger };
+export { logger };

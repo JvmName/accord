@@ -6,8 +6,7 @@
  * domain independent of the database layer.
  *
  * This file is types-only and is only ever pulled in with `import type`, so it
- * is erased at runtime and bun never loads it (which is why it may use
- * `export` while the rest of `src/domain` stays CommonJS).
+ * is erased at runtime.
  *
  * Timestamps are `Date`: the riding-time calculator calls `.getTime()` on
  * `vote.ended_at` and on `endAt` directly, so a string there would throw.
@@ -107,69 +106,8 @@ export interface Rules {
                                           round: RoundStatusInput): RoundResult<C>;
 }
 
-/** Runtime export shape of `src/domain/ridingTime.ts` (CommonJS, typed at the `require`). */
-export interface RidingTimeModule {
-    /**
-     * NOTE: sorts `votes` IN PLACE by `started_at` (preserved behaviour), hence
-     * the mutable array type.
-     */
-    calculateRidingTime(votes: RidingTimeVoteInput[],
-                        judges: readonly Judge[],
-                        endAt?: Date | null,
-                        pauses?: readonly PauseInput[]): number[];
-}
 
-/** Runtime export shape of `src/domain/scoring.ts`. */
-export interface ScoringModule {
-    scoreRidingTime<C extends Competitor>(red: C,
-                                          blue: C,
-                                          judges: readonly Judge[],
-                                          votes: readonly ScoredVoteInput[],
-                                          pauses?: readonly PauseInput[],
-                                          endAt?: Date | null): RoundScore;
-
-    determineRoundResult<C extends Competitor>(red: C,
-                                               blue: C,
-                                               redScore: number,
-                                               blueScore: number,
-                                               techFallThreshold: number,
-                                               round: RoundStatusInput): RoundResult<C>;
-
-    getMatchWinner<C extends Competitor>(endedRoundWinners: ReadonlyArray<Competitor | null | undefined>,
-                                         maxRounds: number,
-                                         red: C,
-                                         blue: C): C | null;
-
-    getRoundScore<C extends Competitor>(rules: Rules,
-                                        red: C,
-                                        blue: C,
-                                        judges: readonly Judge[],
-                                        votes: readonly ScoredVoteInput[],
-                                        pauses?: readonly PauseInput[],
-                                        endAt?: Date | null): RoundScore;
-
-    getRoundResult<C extends Competitor>(rules: Rules,
-                                         red: C,
-                                         blue: C,
-                                         redScore: number,
-                                         blueScore: number,
-                                         roundNumber: number,
-                                         round: RoundStatusInput): RoundResult<C>;
-}
 
 /** A mat-code role (`mat_codes.role`). */
 export type MatCodeRole = 'admin' | 'viewer';
 
-/** Runtime export shape of `src/domain/matCode.ts` (CommonJS, typed at the `require`). */
-export interface MatCodeModule {
-    /** Three dotted word runs, anchored. */
-    readonly CODE_REGEXP: RegExp;
-    /** The two mat-code roles. */
-    readonly ROLES: { readonly ADMIN: 'admin'; readonly VIEWER: 'viewer' };
-    /** `CODE_REGEXP.test(s)` — tells a mat code from a mat id. */
-    isMatCode(s: string): boolean;
-    /** Loose `==` on the role. */
-    isAdminCode(code: { role: string }): boolean;
-    /** Loose `==` on the role. */
-    isViewerCode(code: { role: string }): boolean;
-}

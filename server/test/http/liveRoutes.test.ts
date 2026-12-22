@@ -23,7 +23,11 @@ const databaseFile: string = Http.useTemporaryDatabase('accord-live-routes');
 import { ApplicationServer } from '../../src/http/server';
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-const FIXTURE = path.join(__dirname, '..', 'characterization', 'fixtures', 'routeTable.txt');
+const FIXTURE = path.join(__dirname, '..', 'fixtures', 'route-table.txt');
+const DEV_ONLY = new Set(['GET /docs', 'GET /docs.json', 'GET /async-docs.json']);
+
+/** Express `:param` -> the fixture's `{param}`. */
+const normalise = (key: string) => key.replace(/:(\w+)/g, '{$1}');
 
 interface LiveRoute { key: string; handlers: string[] }
 
@@ -43,12 +47,9 @@ function liveRoutes(app: { router: { stack: any[] } }): LiveRoute[] {
 function baseline(): Array<{ key: string; dev: boolean }> {
     return fs.readFileSync(FIXTURE, 'utf8')
         .split('\n')
-        .map(l => l.trimEnd())
-        .filter(l => l && !l.startsWith('#'))
-        .map(l => {
-            const [key, , flag] = l.split('\t');
-            return { key, dev: flag === 'DEV' };
-        });
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('TOTAL:'))
+        .map(key => ({ key, dev: DEV_ONLY.has(key) }));
 }
 
 describe('live route table', () => {
@@ -78,8 +79,8 @@ describe('live route table', () => {
     });
 
     it('serves exactly the baseline routes: the non-DEV ones outside development, all in development', () => {
-        expect(live.map(r => r.key).sort()).toEqual(baseline().filter(r => !r.dev).map(r => r.key).sort());
-        expect(liveDev.map(r => r.key).sort()).toEqual(baseline().map(r => r.key).sort());
+        expect(live.map(r => normalise(r.key)).sort()).toEqual(baseline().filter(r => !r.dev).map(r => r.key).sort());
+        expect(liveDev.map(r => normalise(r.key)).sort()).toEqual(baseline().map(r => r.key).sort());
     });
 
     it('serves every route through the registry chain, which ends in its own error handler', () => {

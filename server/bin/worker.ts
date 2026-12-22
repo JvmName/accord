@@ -2,7 +2,7 @@
 import { loadConfigOrExit } from '../src/config';
 import { BreakTransitionWorker, MatchUpdateWorker, RoundTimerWorker, TechFallTrackerWorker } from '../src/workers';
 
-const { logger } = require('../lib/logger');
+import { logger } from '../lib/logger';
 
 // `WORKER_TOKEN` is how the web process hands the token over; a positional argument still works.
 const workerToken = loadConfigOrExit().WORKER_TOKEN ?? process.argv[2];
