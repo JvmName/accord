@@ -4,8 +4,9 @@
  * SECURITY BOUNDARY. Each `AuthorizeSpec` variant expands to a fixed check
  * sequence, in a fixed order, because the order is observable: whichever check
  * fails first decides between 401, 404 and 400. Proven by
- * `test/http/authorizationParity.test.ts` (the authorization matrix, every
- * row, grants AND denies) and `test/http/permissions.test.ts`.
+ * `test/characterization/authorization.test.ts` (the allow/deny matrix over
+ * real HTTP), `test/http/authorizationGates.test.ts` (gate order and edge
+ * cases) and `test/http/permissions.test.ts`.
  *
  * A gate either passes (returns `null`), returns a `Rendered` (404 / 400), or
  * throws `AuthorizationError` (401).
@@ -50,9 +51,9 @@ export async function runGates(spec: AuthorizeSpec, state: RequestState, loaders
             return null;
 
         case 'newMat':
-            // MatsController#postIndex: `authorize('create', Mat)` with the Mat
-            // CLASS as scope -> Boolean(currentUser). No authenticateRequest
-            // callback; the 401 comes from the AuthorizationError.
+            // Creating a mat needs only a user: the scope is the Mat class, so
+            // `can` answers Boolean(currentUser) and the 401 comes from the
+            // AuthorizationError.
             await assertCan(subject, 'create', { kind: 'matClass' }, loaders);
             return null;
 
@@ -105,28 +106,21 @@ export async function runGates(spec: AuthorizeSpec, state: RequestState, loaders
                     return null;
 
                 case 'manage':
-                    // postStartMatch / postEndMatch: authorize('manage', currentMatch).
-                    // RoundsController#authenticateMatch: authorize('manage', ...) for
-                    // EVERY rounds action.
+                    // Starting or ending a match, and every rounds action.
                     await assertCan(subject, 'manage', { kind: 'match', match: state.currentMatch }, loaders);
                     return null;
 
                 case 'pause':
-                    // postPauseRound / postResumeRound. RoundsController#authenticateMatch
-                    // authorizes 'manage' FIRST, then the action authorizes 'pause'
-                    // (= manage || judge). The judge branch of 'pause' is therefore
-                    // unreachable: judges get 401 here. Decision 2026-10-11:
-                    // only the master may pause, so this is the intended behaviour.
-                    // Both checks are kept, in order, so the effective rule is
-                    // reproduced rather than re-derived.
+                    // 'manage' is checked FIRST, then 'pause' (= manage || judge).
+                    // The judge branch of 'pause' is therefore unreachable: judges
+                    // get 401 here. Only the master may pause, on purpose.
                     await assertCan(subject, 'manage', { kind: 'match', match: state.currentMatch }, loaders);
                     await assertCan(subject, 'pause',  { kind: 'match', match: state.currentMatch }, loaders);
                     return null;
 
                 case 'judge':
-                    // RidingTimeVoteController#authenticateMatch: the open-round check
-                    // comes BEFORE authorize('judge'), so a non-judge gets 400 (not
-                    // 401) when there is no active round (pinned in the matrix).
+                    // The open-round check comes BEFORE the judge check, so a
+                    // non-judge gets 400 (not 401) when there is no active round.
                     if (!state.currentRound) return renderErrors({ matchId: ['no active round available'] });
                     await assertCan(subject, 'judge', { kind: 'match', match: state.currentMatch }, loaders);
                     return null;

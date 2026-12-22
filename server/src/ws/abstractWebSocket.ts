@@ -6,12 +6,10 @@
 import { present } from '../domain/present';
 import type { Socket } from 'socket.io';
 import type { Adapter } from 'socket.io-adapter';
-import type { Logger } from 'pino';
 import type { DbOrTx } from '../db/repositories/internal';
 import type { SocketEvent } from '../contract/websocket';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger }: { logger: Logger } = require('../../lib/logger');
+import { logger } from '../../lib/logger';
 
 /** What a socket needs from the server that accepted it. */
 export interface SocketHost {

@@ -5,7 +5,7 @@ import { loadConfigOrExit } from '../src/config';
 import { ApplicationServer } from '../src/http/server';
 import { superviseWorker } from '../src/workers/supervisor';
 
-const { logger } = require('../lib/logger');
+import { logger } from '../lib/logger';
 
 const config = loadConfigOrExit();
 const server = new ApplicationServer({ workerToken: config.WORKER_TOKEN });

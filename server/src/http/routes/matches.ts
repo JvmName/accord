@@ -14,8 +14,7 @@ import { defineRoute } from '../route';
 import { FULL_MATCH, NEW_MATCH, renderMatch } from './matchPayload';
 import { createMatchBody, matCodeParams, matchIdParams } from './requests';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { logger } = require('../../../lib/logger');
+import { logger } from '../../../lib/logger';
 
 /**
  * Needs a user holding THIS mat's admin code; mat membership does not matter.

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from 'bun:test';
 import { Server } from 'http';
-const CONSTANTS = require('../../lib/constants');
+const { CONSTANTS } = require('../../lib/constants');
 const { logger } = require('../../lib/logger');
 import { ApplicationServer, OPENAPI_VALIDATION_ENV, openApiValidationEnabled } from '../../src/http/server';
 import { WebSocketServer } from '../../src/ws/webSocketServer';

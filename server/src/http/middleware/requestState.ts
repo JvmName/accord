@@ -17,11 +17,8 @@ import { findLastRound } from '../../db/repositories/rounds';
 import { findUserByApiToken } from '../../db/repositories/users';
 import type { DbOrTx } from '../../db/repositories/internal';
 import type { Mat, MatCode, Match, Round, User } from '../../db/types';
-import type { MatCodeModule } from '../../domain/types';
 import type { AuthorizeSpec } from '../types';
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const MatCodes: MatCodeModule = require('../../domain/matCode');
+import * as MatCodes from '../../domain/matCode';
 
 export interface RequestState {
     currentUser: User | null;
@@ -80,8 +77,8 @@ async function resolveMatch(db: DbOrTx, params: Record<string, string | undefine
 }
 
 /**
- * `RidingTimeVoteController#initCurrentRound`: the LAST round, and only if it
- * is started and not ended (`started` is `Boolean(created_at)`, always true for
+ * The match's open round: the LAST round, and only if it is started and not
+ * ended (`started` is `Boolean(created_at)`, always true for
  * a stored row; `ended` is `Boolean(ended_at)`).
  */
 async function resolveOpenRound(db: DbOrTx, match: Match | null): Promise<Round | null> {

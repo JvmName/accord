@@ -61,7 +61,7 @@ describe('transaction()', () => {
         expect(db.$client.inTransaction).toBe(false);
     });
 
-    it('rolls back on a constraint error inside (the MatsController#postIndex shape)', async () => {
+    it('rolls back on a constraint error inside (the shape of `POST /mats`)', async () => {
         const creator = await Users.insertUser(db, { name: 'creator' });
         await MatCodes.insertMatCode(db, { mat_id: 'other', code: 'taken.code.here', role: 'admin' });
         await expect(transaction(db, async (tx) => {

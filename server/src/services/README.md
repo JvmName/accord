@@ -41,8 +41,8 @@ Rules:
   `transaction()` (`POST /mats`, `POST /match/:id/start`).
 - No WebSocket emission, no serialisation: the workers emit, `src/serialize`
   renders.
-- ES `export` like the repositories; they load through `require()` under bun
-  (`test/services/modules.test.ts`).
+- They are ES modules, like the repositories, and also load through `require()`
+  under bun (`test/services/modules.test.ts`).
 
 Tests: `test/services/lifecycleParity.test.ts` runs every command from a
 seeded database and compares the outcome, all rows and a trigger-captured log

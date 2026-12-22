@@ -1,8 +1,7 @@
 /**
  * The response envelope.
  *
- * Every JSON response the server produces goes through
- * `ServerController#formatJSONBody`, which renders `{ data, status }`. The
+ * Every JSON response the server produces is wrapped as `{ data, status }`. The
  * Kotlin client decodes it in `ApiResultSerializer.kt`.
  *
  * There are FOUR distinct shapes on the wire, not one. They are modelled
