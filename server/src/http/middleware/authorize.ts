@@ -80,14 +80,22 @@ export async function runGates(spec: AuthorizeSpec, state: RequestState, loaders
                     return null;
 
                 case 'create a match':
-                    // 401 without a user, 404 for a missing mat, then both
-                    // 'create a match' and 'assign' (identical checks: the
-                    // request's mat code must be the ADMIN code OF THIS MAT;
-                    // membership is irrelevant).
+                    // 401 without a user, 404 for a missing mat, then 'create a
+                    // match' (the ADMIN code OF THIS MAT, held by the mat's
+                    // creator) and 'assign' (the admin code alone).
                     if (!state.currentUser) return renderUnauthorized();
                     if (!state.currentMat) return renderNotFound();
                     await assertCan(subject, 'create a match', { kind: 'mat', mat: state.currentMat }, loaders);
                     await assertCan(subject, 'assign',         { kind: 'mat', mat: state.currentMat }, loaders);
+                    return null;
+
+                case 'manage':
+                    // 401 without a user, 404 for a missing mat, then 401 unless
+                    // the caller created the mat. Any of the mat's codes
+                    // resolves it; the code's role is irrelevant.
+                    if (!state.currentUser) return renderUnauthorized();
+                    if (!state.currentMat) return renderNotFound();
+                    await assertCan(subject, 'manage', { kind: 'mat', mat: state.currentMat }, loaders);
                     return null;
             }
             break;

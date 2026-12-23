@@ -36,7 +36,7 @@ describe('ApplicationServer', () => {
             expect(count('GET')).toBe(6);
             expect(count('POST')).toBe(11);
             expect(count('PATCH')).toBe(1);
-            expect(count('DELETE')).toBe(2);
+            expect(count('DELETE')).toBe(3);
             expect(count('PUT')).toBe(0);
             // Built in system routes
             expect(routeKeys(server)).toContain('GET /');

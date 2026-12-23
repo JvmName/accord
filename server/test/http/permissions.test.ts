@@ -59,13 +59,30 @@ describe('permissions: each rule, grants and denies', () => {
         expect(await can(subject(USERS.other), 'x', { kind: 'string', value: 'authenticated' }, loaders)).toBe(true);
     });
 
-    it('mat assign / create a match: only the ADMIN code OF THIS MAT', async () => {
-        for (const action of ['assign', 'create a match'] as const) {
-            expect(await can(subject(USERS.other, MAT_CODES.mat1Admin), action, mat1, loaders)).toBe(true);
-            expect(await can(subject(USERS.other, MAT_CODES.mat2Admin), action, mat1, loaders)).toBe(false);
-            expect(await can(subject(USERS.other, MAT_CODES.mat1Viewer), action, mat1, loaders)).toBe(false);
-            expect(await can(subject(USERS.creator), action, mat1, loaders)).toBe(false);
-        }
+    it('mat assign: only the ADMIN code OF THIS MAT', async () => {
+        expect(await can(subject(USERS.other, MAT_CODES.mat1Admin), 'assign', mat1, loaders)).toBe(true);
+        expect(await can(subject(USERS.other, MAT_CODES.mat2Admin), 'assign', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.other, MAT_CODES.mat1Viewer), 'assign', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator), 'assign', mat1, loaders)).toBe(false);
+    });
+
+    it('mat create a match: the ADMIN code OF THIS MAT, held by the mat creator', async () => {
+        expect(await can(subject(USERS.creator, MAT_CODES.mat1Admin), 'create a match', mat1, loaders)).toBe(true);
+        expect(await can(subject(USERS.other, MAT_CODES.mat1Admin), 'create a match', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.judge, MAT_CODES.mat1Admin), 'create a match', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator, MAT_CODES.mat1Viewer), 'create a match', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator, MAT_CODES.mat2Admin), 'create a match', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator), 'create a match', mat1, loaders)).toBe(false);
+        expect(await can(subject(null, MAT_CODES.mat1Admin), 'create a match', mat1, loaders)).toBe(false);
+    });
+
+    it('mat manage: only the mat creator, whatever code is held', async () => {
+        expect(await can(subject(USERS.creator), 'manage', mat1, loaders)).toBe(true);
+        expect(await can(subject(USERS.creator, MAT_CODES.mat1Viewer), 'manage', mat1, loaders)).toBe(true);
+        expect(await can(subject(USERS.judge, MAT_CODES.mat1Admin), 'manage', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator2), 'manage', mat1, loaders)).toBe(false);
+        expect(await can(subject(null, MAT_CODES.mat1Admin), 'manage', mat1, loaders)).toBe(false);
+        expect(await can(subject(USERS.creator), 'manage', { kind: 'mat', mat: null }, loaders)).toBe(false);
     });
 
     it('mat create: any user, no code needed; anonymous denied', async () => {

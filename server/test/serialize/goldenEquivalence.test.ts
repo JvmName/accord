@@ -109,6 +109,10 @@ const RENDERERS = {
         const mat = await Mats.findMatByCode(db, code);
         return { judges: S.serializeUsers(await Mats.findMatJudges(db, mat!.id)) };
     },
+    'DELETE /mat/{matCode}/judges/{userId}': async (_live, code) => {
+        const mat = await Mats.findMatByCode(db, code);
+        return { judges: S.serializeUsers(await Mats.findMatJudges(db, mat!.id)) };
+    },
     'GET /mat/{matCode}/viewers': async (_live, code) => {
         const mat = await Mats.findMatByCode(db, code);
         return { viewers: S.serializeUsers(await Mats.findMatViewers(db, mat!.id)) };
@@ -275,7 +279,7 @@ describe('GOLDEN EQUIVALENCE: src/serialize over Drizzle rows == the committed g
             .filter((r) => r.goldenStatus === 200 && !['GET /', 'GET /system/healthCheck'].includes(r.route))
             .map((r) => r.name).sort();
         expect(rendered).toEqual(entitySuccess);
-        expect(rendered.length).toBe(38);
+        expect(rendered.length).toBe(39);
     });
 
     it('every rendered payload parses through its route envelope schema', () => {
