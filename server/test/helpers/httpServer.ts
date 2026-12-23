@@ -42,6 +42,23 @@ async function migrate() {
 }
 
 
+/**
+ * Deletes every mat code in the `DATABASE_PATH` database, so a test that
+ * creates more mats than there are codes keeps going. Earlier mats stay, but
+ * their codes stop resolving.
+ */
+function releaseMatCodes() {
+    const { createDb } = require('../../src/db');
+    if (!process.env.DATABASE_PATH) throw new Error('call useTemporaryDatabase() before releaseMatCodes()');
+    const db = createDb({ path: process.env.DATABASE_PATH });
+    try {
+        db.$client.run('DELETE FROM mat_codes');
+    } finally {
+        db.$client.close();
+    }
+}
+
+
 function freePort(): Promise<number> {
     return new Promise((resolve, reject) => {
         const probe = net.createServer();
@@ -116,6 +133,7 @@ export {
     freePort,
     makeClient,
     migrate,
+    releaseMatCodes,
     startServer,
     useTemporaryDatabase,
 };

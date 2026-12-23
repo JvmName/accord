@@ -146,8 +146,8 @@ const GOLDEN_CASES: GoldenCase[] = [
     { golden: 'http.match.get.unknownId.404', request: async w => ({ method: 'GET', path: `/match/${UNKNOWN}`, token: w.creator.api_token }) },
     { golden: 'http.match.get.unauthenticated.401', request: async w => ({ method: 'GET', path: `/match/${(await createMatch(app.db, w)).id}` }) },
     { golden: 'http.mat.judges.unauthenticated.401', request: async w => ({ method: 'GET', path: `/mat/${w.adminCode}/judges` }) },
-    { golden: 'http.mat.judges.unknownCode.404', request: async w => ({ method: 'GET', path: '/mat/no.such.code/judges', token: w.creator.api_token }) },
-    { golden: 'http.mat.viewers.unknownCode.404', request: async w => ({ method: 'GET', path: '/mat/no.such.code/viewers', token: w.creator.api_token }) },
+    { golden: 'http.mat.judges.unknownCode.404', request: async w => ({ method: 'GET', path: '/mat/no.such/judges', token: w.creator.api_token }) },
+    { golden: 'http.mat.viewers.unknownCode.404', request: async w => ({ method: 'GET', path: '/mat/no.such/viewers', token: w.creator.api_token }) },
     { golden: 'http.mats.create.unauthenticated.401', request: async () => ({ method: 'POST', path: '/mats', body: { name: 'Nope' } }) },
     { golden: 'http.matches.create.viewerCode.401', request: async w => ({ method: 'POST', path: `/mat/${w.viewerCode}/matches`, token: w.creator.api_token, body: { blue: { name: 'b' }, red: { name: 'a' } } }) },
     { golden: 'http.match.start.asJudge.401', request: async w => ({ method: 'POST', path: `/match/${(await createMatch(app.db, w)).id}/start`, token: w.judge.api_token }) },
@@ -164,7 +164,7 @@ const GOLDEN_CASES: GoldenCase[] = [
     { golden: 'http.rounds.pause.noActiveRound.422', request: async w => ({ method: 'POST', path: `/match/${(await createMatch(app.db, w)).id}/rounds/pause`, token: w.creator.api_token }) },
     { golden: 'http.rounds.result.windowClosed.422', request: async w => ({ method: 'PATCH', path: `/match/${(await createStartedMatch(app.db, w)).id}/rounds/result`, token: w.creator.api_token, body: { stoppage: false, winner: 'red' } }) },
     { golden: 'http.match.end.alreadyEnded.400', request: async w => ({ method: 'POST', path: `/match/${(await createStartedMatch(app.db, w)).id}/end`, token: w.creator.api_token }) },
-    { golden: 'http.mat.join.unknownCode.404', request: async () => ({ method: 'POST', path: '/mat/no.such.code/join', body: { name: 'X' } }) },
+    { golden: 'http.mat.join.unknownCode.404', request: async () => ({ method: 'POST', path: '/mat/no.such/join', body: { name: 'X' } }) },
     { golden: 'http.match.get.openRound', request: async w => ({ method: 'GET', path: `/match/${(await createStartedMatch(app.db, w)).id}`, token: w.creator.api_token }) },
 ];
 

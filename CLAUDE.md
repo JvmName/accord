@@ -73,7 +73,7 @@ Example: With 3 judges and threshold of 2, riding time starts accumulating when 
 ```
 Users (authenticated via API token)
   ↓
-Mats (training locations with word-based invite codes like "morning.coffee.bicycle")
+Mats (training locations with emoji invite codes like "banana.whale")
   ↓
 Matches (orange vs green competitor)
   ↓
@@ -189,7 +189,7 @@ requestState (resolve the user, mat, match, round) → authorize (the route's ga
 
 2. **Time-Based Calculations**: Riding time calculated from vote timestamps (started_at/ended_at), not increments - resilient to race conditions
 
-3. **Invite Code Pattern**: Sharable word-based codes (e.g., "morning.coffee.bicycle") instead of UUIDs for user-friendly mat access
+3. **Invite Code Pattern**: A mat code is an unordered pair of 6 fixed emoji (banana, whale, octopus, rocket, donut, dice; 15 codes), sent as `name.name` in set order (`banana.whale`); lookups ignore order and case. `POST /mats` gives each mat an admin and a viewer code. When fewer than 2 are free, it takes both codes of the finished mat (at least one match, all ended) whose last match ended longest ago; with none, it answers 400 `{ codes: ["no free mat codes"] }`
 
 4. **Stateless Server**: Judge state stored in database, not in-memory - enables horizontal scaling
 

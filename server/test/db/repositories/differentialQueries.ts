@@ -102,7 +102,7 @@ async function recordQueries({ IDS, CODES }, reader, enc) {
     for (const key of [...keysWith(IDS, 'user:'), 'nope']) {
         records.push({ key: `userById ${key}`, user: enc.one(await reader.userById(IDS[key] ?? key), 'users') });
     }
-    for (const code of [...Object.values(CODES), 'no.such.code']) {
+    for (const code of [...Object.values(CODES), 'no.such']) {
         records.push({
             key: `code ${code}`,
             matCode: enc.one(await reader.matCodeByCode(code), 'mat_codes'),

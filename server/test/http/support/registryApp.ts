@@ -15,7 +15,8 @@ import express from 'express';
 import type { AddressInfo } from 'net';
 import { createDb, migrateDb, type Db } from '../../../src/db';
 import { addMatJudge, addMatViewer, insertMat } from '../../../src/db/repositories/mats';
-import { insertMatCode } from '../../../src/db/repositories/matCodes';
+import { findAllCodes, insertMatCode } from '../../../src/db/repositories/matCodes';
+import { pickFreeCode } from '../../../src/domain/matCode';
 import { insertMatch, setMatchJudges, updateMatch } from '../../../src/db/repositories/matches';
 import { insertRound, updateRound } from '../../../src/db/repositories/rounds';
 import { insertUser } from '../../../src/db/repositories/users';
@@ -106,6 +107,20 @@ export interface World {
 }
 
 /**
+ * Two free emoji codes. There are only 15, so when they run out the oldest
+ * world's mat gives its codes up; the 6 newest worlds keep theirs.
+ */
+async function twoFreeCodes(db: Db): Promise<[string, string]> {
+    for (;;) {
+        const taken = new Set(await findAllCodes(db));
+        const first = pickFreeCode(taken);
+        const second = first && pickFreeCode(new Set([...taken, first]));
+        if (first && second) return [first, second];
+        db.$client.run('DELETE FROM mat_codes WHERE mat_id = (SELECT mat_id FROM mat_codes ORDER BY rowid LIMIT 1)');
+    }
+}
+
+/**
  * The world: creator (mat.creator_id), judge (joined with the ADMIN
  * code -> mat judge), viewer (joined with the VIEWER code), outsider.
  */
@@ -117,8 +132,7 @@ export async function createWorld(db: Db): Promise<World> {
 
     const n   = ++counter;
     const mat = await insertMat(db, { name: `Mat ${n}`, creator_id: creator.id });
-    const adminCode  = `admin.code.w${n}`;
-    const viewerCode = `viewer.code.w${n}`;
+    const [adminCode, viewerCode] = await twoFreeCodes(db);
     await insertMatCode(db, { mat_id: mat.id, code: adminCode,  role: 'admin' });
     await insertMatCode(db, { mat_id: mat.id, code: viewerCode, role: 'viewer' });
 
