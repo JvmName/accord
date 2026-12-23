@@ -71,6 +71,17 @@ export async function insertRound(db: DbOrTx, values: InsertRoundValues): Promis
     return inserted(row);
 }
 
+export type InsertEndedRoundValues = Pick<NewRound, 'match_id' | 'declared_winner_id' | 'stoppage' | 'red_adjustment' | 'blue_adjustment'>;
+
+/**
+ * A round recorded as already played: it starts and ends at `at`, so it has
+ * no clock and no votes, and its score is its adjustments.
+ */
+export async function insertEndedRound(db: DbOrTx, values: InsertEndedRoundValues, at: Date): Promise<Round> {
+    const [row] = await db.insert(rounds).values({ ...values, ended_at: at, ...insertStamps(at) }).returning();
+    return inserted(row);
+}
+
 export type RoundPatch = Partial<Pick<Round, 'ended_at' | 'declared_winner_id' | 'stoppage'>>;
 
 /**

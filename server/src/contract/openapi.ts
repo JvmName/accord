@@ -82,6 +82,8 @@ const taggedSchemas: z.ZodType[] = [
     tagSchema('CompetitorRequest', contract.competitorRequestSchema),
     tagSchema('CreateMatchRequest', contract.createMatchRequestSchema),
     tagSchema('EndRoundRequest', contract.endRoundRequestSchema),
+    tagSchema('CompletedRoundRequest', contract.completedRoundRequestSchema),
+    tagSchema('StartMatchRequest', contract.startMatchRequestSchema),
     tagSchema('RoundScoreRequest', contract.roundScoreRequestSchema),
     tagSchema('StartRidingTimeVoteRequest', contract.startRidingTimeVoteRequestSchema),
 

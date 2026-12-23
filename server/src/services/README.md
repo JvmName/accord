@@ -7,7 +7,7 @@ handlers and the worker jobs in `src/workers` call them.
 
 | Function | Callers |
 |---|---|
-| `startMatch(db, match)` | `POST /match/:id/start` (inside `transaction()`) |
+| `startMatch(db, match, { completedRounds }?)` | `POST /match/:id/start` (inside `transaction()`) |
 | `endMatch(db, match)` | `POST /match/:id/end` |
 | `startRound(db, matchId)` | `POST /match/:id/rounds`; BreakTransitionWorker (after clearing the break with `updateMatch`); `startMatch` |
 | `endRound(db, matchId, { safe, transition }?)` | `POST .../rounds/end` (`safe: false`); `endMatch` (`safe: true`, `transition: false`) |

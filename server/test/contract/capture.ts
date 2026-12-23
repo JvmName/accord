@@ -535,6 +535,13 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    'renderErrors default status is 400 with status text "bad request".',
                    'POST', `/match/${IDS['match:toStart']}/start`, { as: 'creator' });
 
+        await http('http.match.start.completedRounds', 'POST /match/{matchId}/start',
+                   'A recreated match starts at round 3: round 1 recorded as a red submission, round 2 '
+                   + 'as a blue 5-2 points win (the scores are stored as adjustments, with no votes). '
+                   + 'Round 3 opens with its own 60 s clock. match:upcoming is not read after this.',
+                   'POST', `/match/${IDS['match:upcoming']}/start`,
+                   { as: 'creator', body: { completed_rounds: [{ winner: 'red' }, { red_score: 2, blue_score: 5 }] } });
+
         await http('http.match.start.asJudge.401', 'POST /match/{matchId}/start',
                    'Per-role deny: "manage" is mat-creator only, so a match judge is refused.',
                    'POST', `/match/${IDS['match:notStarted']}/start`, { as: 'judgeA' });
