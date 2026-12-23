@@ -1,4 +1,5 @@
 DELETE /mat/{matCode}/join
+DELETE /mat/{matCode}/judges/{userId}
 DELETE /match/{matchId}/ridingTime
 GET /
 GET /async-docs.json
@@ -21,4 +22,4 @@ POST /match/{matchId}/rounds/resume
 POST /match/{matchId}/start
 POST /mats
 POST /users
-TOTAL: 23
+TOTAL: 24

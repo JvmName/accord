@@ -1,0 +1,19 @@
+{
+  "name": "http.mat.judges.remove.asJudge.401",
+  "route": "DELETE /mat/{matCode}/judges/{userId}",
+  "why": "Judges hold the admin code too, so only the mat creator may remove a judge.",
+  "request": {
+    "method": "DELETE",
+    "path": "/mat/<code:main-admin>/judges/<user:judgeB>",
+    "as": "judgeA",
+    "body": null
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": null,
+      "status": "unauthorized"
+    }
+  }
+}

@@ -44,6 +44,7 @@ function colorEnum() {
 export const matIdParams    = z.object({ matId: z.string() });
 export const matCodeParams  = z.object({ matCode: z.string() });
 export const matchIdParams  = z.object({ matchId: z.string() });
+export const matJudgeParams = z.object({ matCode: z.string(), userId: z.string() });
 
 // ---------------------------------------------------------------------------
 // Bodies / queries.

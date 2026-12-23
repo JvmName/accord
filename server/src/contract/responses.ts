@@ -58,6 +58,7 @@ export const routeResponses = {
     'POST /mat/{matCode}/join': envelope(joinMatResponseSchema),
     'DELETE /mat/{matCode}/join': envelope(matResponseSchema),
     'GET /mat/{matCode}/judges': envelope(judgesResponseSchema),
+    'DELETE /mat/{matCode}/judges/{userId}': envelope(judgesResponseSchema),
     'GET /mat/{matCode}/viewers': envelope(viewersResponseSchema),
 
     'POST /mat/{matCode}/matches': envelope(matchResponseSchema),
