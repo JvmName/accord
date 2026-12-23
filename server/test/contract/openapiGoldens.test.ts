@@ -32,6 +32,9 @@ const ROUTE_COMPONENT: Record<string, string> = {
     'DELETE /mat/{matCode}/join': 'MatResponse',
     'GET /mat/{matCode}/judges': 'JudgesResponse',
     'GET /mat/{matCode}/viewers': 'ViewersResponse',
+    'GET /competitors': 'CompetitorsResponse',
+    'POST /competitors': 'AddCompetitorsResponse',
+    'DELETE /competitors/{competitorId}': 'CompetitorsResponse',
 };
 const MATCH_ROUTE = /^(POST \/mat\/\{matCode\}\/matches|(GET|POST|PATCH|DELETE) \/match\/\{matchId\}.*)$/;
 
@@ -95,7 +98,7 @@ describe('generated openapi.json components vs. goldens', () => {
 
         expect(failures).toEqual([]);
         // Guards against a silently vacuous sweep (route table drift).
-        expect(checked).toBe(42); // 38 HTTP 200s with a component + 4 WebSocket
+        expect(checked).toBe(46); // 42 HTTP 200s with a component + 4 WebSocket
     });
 
     it('accepts a null winner and rejects a non-user winner (regression)', () => {

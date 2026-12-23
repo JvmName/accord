@@ -1,0 +1,38 @@
+{
+  "name": "http.competitors.list.afterMatches",
+  "route": "GET /competitors",
+  "why": "Every competitor of a match the creator made above joined their roster: new names and existing users alike, each once, sorted by name.",
+  "request": {
+    "method": "GET",
+    "path": "/competitors",
+    "as": "creator",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "competitors": [
+          {
+            "id": "<user:blue>",
+            "name": "Blair Blue"
+          },
+          {
+            "id": "<uuid:1>",
+            "name": "Fresh Blue"
+          },
+          {
+            "id": "<uuid:2>",
+            "name": "Fresh Red"
+          },
+          {
+            "id": "<user:red>",
+            "name": "Rory Red"
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "http.competitors.delete.notInRoster.404",
+  "route": "DELETE /competitors/{competitorId}",
+  "why": "An id that is not in the caller's roster (here, the creator's entry) is a 404.",
+  "request": {
+    "method": "DELETE",
+    "path": "/competitors/<user:red>",
+    "as": "outsider",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": null,
+      "status": "not found"
+    }
+  }
+}

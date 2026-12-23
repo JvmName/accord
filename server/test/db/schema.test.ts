@@ -20,6 +20,7 @@ const EXPECTED_COLUMNS = {
     judges_mats:       ['mat_id', 'user_id', 'created_at', 'updated_at'],
     mats_viewers:      ['mat_id', 'user_id', 'created_at', 'updated_at'],
     judges_matches:    ['match_id', 'user_id', 'created_at', 'updated_at'],
+    user_competitors:  ['owner_id', 'competitor_id', 'created_at', 'updated_at'],
 };
 
 // Columns backing NON-nullable Kotlin value classes (UserId, MatId, MatchId, RoundId, AuthToken).
@@ -50,7 +51,7 @@ afterEach(() => {
 const columnInfo = (table) => sqlite.query(`PRAGMA table_info(\`${table}\`)`).all();
 
 describe('baseline migration', () => {
-    it('creates exactly the 10 application tables (no migration_versions)', () => {
+    it('creates exactly the 11 application tables (no migration_versions)', () => {
         const tables = sqlite
             .query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__drizzle%'`)
             .all()
@@ -82,6 +83,7 @@ describe('baseline migration', () => {
                 .map((i) => sqlite.query(`PRAGMA index_info(\`${i.name}\`)`).all().map((c) => c.name));
         expect(uniqueOn('mat_codes')).toContainEqual(['code']);
         expect(uniqueOn('users')).toContainEqual(['api_token']);
+        expect(uniqueOn('user_competitors')).toContainEqual(['owner_id', 'competitor_id']);
     });
 });
 

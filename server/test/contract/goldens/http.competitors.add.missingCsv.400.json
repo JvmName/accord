@@ -1,0 +1,25 @@
+{
+  "name": "http.competitors.add.missingCsv.400",
+  "route": "POST /competitors",
+  "why": "The usual validation envelope for a missing body key.",
+  "request": {
+    "method": "POST",
+    "path": "/competitors",
+    "as": "outsider",
+    "body": {}
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "errors": {
+          "csv": [
+            "required"
+          ]
+        }
+      },
+      "status": "bad request"
+    }
+  }
+}

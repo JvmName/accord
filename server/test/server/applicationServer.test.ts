@@ -33,10 +33,10 @@ describe('ApplicationServer', () => {
 
             const methods = routeKeys(server).map(key => key.split(' ')[0]);
             const count   = method => methods.filter(m => m === method).length;
-            expect(count('GET')).toBe(6);
-            expect(count('POST')).toBe(11);
+            expect(count('GET')).toBe(7);
+            expect(count('POST')).toBe(12);
             expect(count('PATCH')).toBe(1);
-            expect(count('DELETE')).toBe(2);
+            expect(count('DELETE')).toBe(3);
             expect(count('PUT')).toBe(0);
             // Built in system routes
             expect(routeKeys(server)).toContain('GET /');

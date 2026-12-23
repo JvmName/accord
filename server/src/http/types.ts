@@ -29,6 +29,7 @@ export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
  * |-------------------------------------------|------------------------------------------------------------------|
  * | `none` / `public`                         | none (system and docs routes, `POST /users`)                      |
  * | `newMat` / `create`                       | an authenticated user                                             |
+ * | `user` / `self`                           | an authenticated user; the handler scopes everything to them      |
  * | `mat` / `view`                            | no authentication; a missing mat is 404                           |
  * | `matCode` / `public`                      | nothing (`POST /mat/:matCode/join`)                               |
  * | `matCode` / `view`                        | 401 without a user, then 404 for a missing mat                    |
@@ -41,6 +42,7 @@ export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export type AuthorizeSpec =
     | { readonly scope: 'none'; readonly level: 'public' }
     | { readonly scope: 'newMat'; readonly level: 'create' }
+    | { readonly scope: 'user'; readonly level: 'self' }
     | { readonly scope: 'mat'; readonly level: 'view' }
     | { readonly scope: 'matCode'; readonly level: 'public' | 'view' | 'create a match' }
     | { readonly scope: 'match'; readonly level: 'view' | 'manage' | 'pause' }
@@ -50,6 +52,7 @@ export type AuthorizeSpec =
 export type StateFor<A extends AuthorizeSpec> =
     A extends { scope: 'none' }    ? { currentUser: User | null } :
     A extends { scope: 'newMat' }  ? { currentUser: User } :
+    A extends { scope: 'user' }    ? { currentUser: User } :
     A extends { scope: 'mat' }     ? { currentUser: User | null; currentMat: Mat; currentMatCode: MatCode | null } :
     A extends { scope: 'matCode'; level: 'public' }
         ? { currentUser: User | null; currentMat: Mat | null; currentMatCode: MatCode | null } :

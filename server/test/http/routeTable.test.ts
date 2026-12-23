@@ -37,6 +37,9 @@ const EXPECTED_AUTHORIZATION: Record<string, { authorize: AuthorizeSpec }> = {
     'GET /docs.json':                      { authorize: { scope: 'none', level: 'public' } },
     'GET /async-docs.json':                { authorize: { scope: 'none', level: 'public' } },
     'POST /users':                         { authorize: { scope: 'none', level: 'public' } },
+    'GET /competitors':                    { authorize: { scope: 'user', level: 'self' } },
+    'POST /competitors':                   { authorize: { scope: 'user', level: 'self' } },
+    'DELETE /competitors/:competitorId':   { authorize: { scope: 'user', level: 'self' } },
     'POST /mats':                          { authorize: { scope: 'newMat', level: 'create' } },
     'GET /mat/:matId':                     { authorize: { scope: 'mat', level: 'view' } },
     'POST /mat/:matCode/join':             { authorize: { scope: 'matCode', level: 'public' } },
@@ -59,9 +62,9 @@ const EXPECTED_AUTHORIZATION: Record<string, { authorize: AuthorizeSpec }> = {
 describe('route registry: route table', () => {
     const declared = routes.map(key).sort();
 
-    it('declares exactly the baseline (23 routes, `{param}` form)', () => {
+    it('declares exactly the baseline (26 routes, `{param}` form)', () => {
         expect(routes.map(r => `${r.method.toUpperCase()} ${toOpenApiPath(r.path)}`).sort()).toEqual(artifactLines());
-        expect(routes).toHaveLength(23);
+        expect(routes).toHaveLength(26);
     });
 
     it('declares the docs routes, and only those, as development-only', () => {
