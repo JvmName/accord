@@ -45,6 +45,7 @@ import * as fs   from 'fs';
 import * as path from 'path';
 
 import * as Http from '../helpers/httpServer';
+import { canonicalCode } from '../../src/domain/matCode';
 
 
 export const GOLDENS_DIR = path.join(__dirname, 'goldens');
@@ -76,7 +77,6 @@ export const INTENTIONALLY_UNCOVERED: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 const UUID_RE     = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAT_CODE_RE = /^[a-z_]+\.[a-z_]+\.[a-z_]+$/i;
 
 
 /** Per-record allocator for identifiers the server invented during the run. */
@@ -108,7 +108,7 @@ function replaceString(raw: string, statics: Map<string, string>, dyn: DynamicNa
     const known = statics.get(raw);
     if (known) return known;
     if (UUID_RE.test(raw))     return dyn.for('uuid', raw);
-    if (MAT_CODE_RE.test(raw)) return dyn.for('code', raw);
+    if (canonicalCode(raw) === raw) return dyn.for('code', raw);
     return raw;
 }
 
@@ -386,7 +386,7 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
 
         await http('http.mat.judges.unknownCode.404', 'GET /mat/{matCode}/judges',
                    'A mat-scoped route renders 404 when the code resolves to no mat.',
-                   'GET', '/mat/no.such.code/judges', { as: 'creator' });
+                   'GET', '/mat/no.such/judges', { as: 'creator' });
 
         await http('http.mat.judges.unauthenticated.401', 'GET /mat/{matCode}/judges',
                    'Unlike GET /mat/{matId}, the mat-scoped user routes DO authenticate.',
@@ -398,7 +398,7 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
 
         await http('http.mat.viewers.unknownCode.404', 'GET /mat/{matCode}/viewers',
                    '404 path for the viewers route.',
-                   'GET', '/mat/no.such.code/viewers', { as: 'creator' });
+                   'GET', '/mat/no.such/viewers', { as: 'creator' });
 
         // =====================================================================
         // POST/DELETE /mat/{matCode}/join   (on mat:join, so mat:main stays stable)
@@ -423,7 +423,7 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
         await http('http.mat.join.unknownCode.404', 'POST /mat/{matCode}/join',
                    'Unknown code on the unauthenticated join path -> 404 with an errors object '
                    + '(not the null-data 404 of renderNotFoundResponse).',
-                   'POST', '/mat/no.such.code/join', { body: { name: 'X' } });
+                   'POST', '/mat/no.such/join', { body: { name: 'X' } });
 
         await http('http.mat.join.soloMatchInProgress.400', 'POST /mat/{matCode}/join',
                    'Joining as a judge while the mat has a live match with exactly ONE judge is '

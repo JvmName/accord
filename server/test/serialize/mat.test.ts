@@ -43,9 +43,9 @@ describe('serializeUser / serializeUsers', () => {
 
 describe('serializeMatCode', () => {
     it('emits exactly {code, role}', () => {
-        const row = { id: 'x', mat_id: ID.mat, code: 'alpha.bravo.charlie', role: 'admin', created_at: at(0), updated_at: at(0) };
+        const row = { id: 'x', mat_id: ID.mat, code: 'banana.whale', role: 'admin', created_at: at(0), updated_at: at(0) };
         const out = S.serializeMatCode(row);
-        expect(out).toEqual({ code: 'alpha.bravo.charlie', role: 'admin' });
+        expect(out).toEqual({ code: 'banana.whale', role: 'admin' });
         expect(matCodeSchema.safeParse(out).success).toBe(true);
     });
 });
@@ -73,7 +73,7 @@ describe('serializeMat — includes', () => {
     });
 
     it('codes: {code, role} each, only when given (POST /mats)', () => {
-        const codes = [{ code: 'a.b.c', role: 'admin' }, { code: 'd.e.f', role: 'viewer' }];
+        const codes = [{ code: 'banana.whale', role: 'admin' }, { code: 'rocket.dice', role: 'viewer' }];
         const out = renderMat(F.mat(), { codes });
         expect<unknown>(out.codes).toEqual(codes);
         expect('codes' in renderMat(F.mat(), { judges: [] })).toBe(false);

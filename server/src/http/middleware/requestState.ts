@@ -45,7 +45,9 @@ async function resolveUser(db: DbOrTx, req: Request): Promise<User | null> {
 
 /**
  * The mat of a request: `:matCode` names a mat code; `:matId` names a mat id,
- * or a mat code when it has the shape of one (`MatCode.CODE_REGEXP`).
+ * or a mat code when it has the shape of one (`isMatCode`). A code is looked
+ * up in canonical form, so case and order do not matter; one outside the
+ * emoji set finds nothing.
  */
 async function resolveMat(db: DbOrTx, params: Record<string, string | undefined>): Promise<{ mat: Mat | null; matCode: MatCode | null }> {
     let mat: Mat | null = null;
@@ -53,15 +55,16 @@ async function resolveMat(db: DbOrTx, params: Record<string, string | undefined>
 
     let code = params.matCode;
     if (!code && params.matId) {
-        if (MatCodes.CODE_REGEXP.test(params.matId)) {
+        if (MatCodes.isMatCode(params.matId)) {
             code = params.matId;
         } else {
             mat = await findMatById(db, params.matId);
         }
     }
 
-    if (code) {
-        matCode = await findMatCodeByCode(db, code);
+    const canonical = code ? MatCodes.canonicalCode(code) : null;
+    if (canonical) {
+        matCode = await findMatCodeByCode(db, canonical);
         if (matCode) {
             mat = await findMatById(db, matCode.mat_id);
         }
