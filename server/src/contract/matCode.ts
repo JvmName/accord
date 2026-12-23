@@ -7,7 +7,7 @@ export const roleSchema = z.enum(['admin', 'viewer']);
 export type Role = z.infer<typeof roleSchema>;
 
 /**
- * Word-triple invite code plus the role it grants.
+ * Emoji pair invite code (`banana.whale`) plus the role it grants.
  *
  * `codes` is rendered ONLY by `POST /mats` (which passes
  * `{includeCodes: true}`); it is absent from every other mat payload,

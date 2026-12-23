@@ -26,6 +26,8 @@ All endpoints require an API token in the `x-api-token` header, except `POST /us
 `POST /mats`
 ##### request parameters
 `name`, `judge_count` (optional, 1 to 3; default 1)
+
+The mat gets an admin and a viewer code, each a pair of emoji names in set order (`banana.whale`; the set is banana, whale, octopus, rocket, donut, dice). Routes that take a code accept the names in either order and any case; a code outside the set answers 404. There are 15 codes: when fewer than 2 are free, the finished mat (at least one match, all ended) whose last match ended longest ago gives up its codes. With none, the answer is 400 `{ "errors": { "codes": ["no free mat codes"] } }`.
 #### response
 ```
 {

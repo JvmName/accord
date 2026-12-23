@@ -8,8 +8,9 @@
  * Plus the inverse for requests: golden request paths and bodies carry
  * `<placeholder>`s, which are mapped back to the fixture ids/codes.
  */
+import { canonicalCode } from '../../src/domain/matCode';
+
 const UUID_RE     = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAT_CODE_RE = /^[a-z_]+\.[a-z_]+\.[a-z_]+$/i;
 
 class DynamicNames {
     #assigned = new Map();
@@ -36,7 +37,7 @@ function replaceString(raw, statics, dyn) {
     const known = statics.get(raw);
     if (known) return known;
     if (UUID_RE.test(raw))     return dyn.for('uuid', raw);
-    if (MAT_CODE_RE.test(raw)) return dyn.for('code', raw);
+    if (canonicalCode(raw) === raw) return dyn.for('code', raw);
     return raw;
 }
 
@@ -83,7 +84,7 @@ function denormalizeString(raw, IDS, CODES) {
     if (key in CODES) return CODES[key];
     const [kind, n] = key.split(':');
     if (kind === 'uuid') return `11111111-2222-4333-8444-${String(n).padStart(12, '9')}`;
-    if (kind === 'code') return 'no.such.code';
+    if (kind === 'code') return 'no.such';
     throw new Error(`unknown placeholder ${raw}`);
 }
 

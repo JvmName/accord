@@ -1,10 +1,9 @@
 /**
- * `mat_codes` repository. Code generation (the external word generator) is
- * not data access and is not here; the regexp and roles are in
- * `src/domain/matCode.ts`.
+ * `mat_codes` repository. Picking a code is not data access and is not here;
+ * the emoji set, the regexp and the roles are in `src/domain/matCode.ts`.
  */
-import { asc, eq } from 'drizzle-orm';
-import { mat_codes } from '../schema';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import { mat_codes, matches } from '../schema';
 import type { MatCode } from '../types';
 import { assertDefined, insertStamps, orNull, type DbOrTx, inserted } from './internal';
 
@@ -47,4 +46,28 @@ export async function insertMatCode(db: DbOrTx, values: InsertMatCodeValues): Pr
         ...insertStamps(),
     }).returning();
     return inserted(row);
+}
+
+/** Every code in use. */
+export async function findAllCodes(db: DbOrTx): Promise<string[]> {
+    const rows = await db.select({ code: mat_codes.code }).from(mat_codes);
+    return rows.map(row => row.code);
+}
+
+/**
+ * Deletes both codes of the finished mat (at least one match, every match
+ * ended) whose last match ended longest ago, and returns whether there was
+ * one. A mat with no matches is never finished. ISO timestamps sort as text.
+ */
+export async function releaseCodesOfOldestFinishedMat(db: DbOrTx): Promise<boolean> {
+    const [oldest] = await db.select({ mat_id: matches.mat_id })
+        .from(matches)
+        .where(inArray(matches.mat_id, db.select({ mat_id: mat_codes.mat_id }).from(mat_codes)))
+        .groupBy(matches.mat_id)
+        .having(sql`sum(${matches.ended_at} IS NULL) = 0`)
+        .orderBy(sql`max(${matches.ended_at})`, asc(matches.mat_id))
+        .limit(1);
+    if (!oldest) return false;
+    await db.delete(mat_codes).where(eq(mat_codes.mat_id, oldest.mat_id));
+    return true;
 }

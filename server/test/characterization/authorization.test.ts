@@ -48,6 +48,8 @@ async function createUser(label) {
  *   anonymous— no token at all
  */
 async function createWorld() {
+    // Each world uses its own mat; earlier worlds' codes are not needed again.
+    Http.releaseMatCodes();
     const creator  = await createUser('creator');
     const judge    = await createUser('judge');
     const viewer   = await createUser('viewer');
@@ -159,7 +161,7 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
         });
 
 
-        it('ALLOWS lookup by word-code as well as by id', async () => {
+        it('ALLOWS lookup by mat code as well as by id', async () => {
             const res = await request('GET', `/mat/${world.adminCode}`);
 
             expect(res.status).toBe(200);
@@ -224,7 +226,7 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
 
         // An unresolvable code yields no currentMat: 404 for an authenticated caller.
         it('reports 404 (not 401) for a code that resolves to no mat', async () => {
-            const res = await request('GET', '/mat/no.such.code/judges', { token: world.creator });
+            const res = await request('GET', '/mat/no.such/judges', { token: world.creator });
 
             expect(res.status).toBe(404);
             expect(res.body).toEqual({ data: null, status: 'not found' });

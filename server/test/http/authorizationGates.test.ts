@@ -97,17 +97,17 @@ function rows(): Row[] {
           run: async w => req('GET', `/mat/${w.viewerCode}/viewers`) },
         ...(['GET judges', 'GET viewers', 'DELETE join'] as const).map((r): Row => ({
             name: `anonymous + unknown code on ${r} is 401 (authentication comes first)`, status: 401, body: UNAUTHORIZED,
-            run: async () => req(r.split(' ')[0], `/mat/no.such.code/${r.split(' ')[1]}`),
+            run: async () => req(r.split(' ')[0], `/mat/no.such/${r.split(' ')[1]}`),
         })),
         { name: 'authenticated + unknown code on GET judges is 404', status: 404, body: NOT_FOUND,
-          run: async w => req('GET', '/mat/no.such.code/judges', { token: token(w.creator) }) },
+          run: async w => req('GET', '/mat/no.such/judges', { token: token(w.creator) }) },
         { name: 'join: unknown code is 404 with an errors map (in-handler check)', status: 404,
           body: { data: { errors: { matCode: ['not found'] } }, status: 'not found' },
-          run: async () => req('POST', '/mat/no.such.code/join', { body: { name: 'X' } }) },
+          run: async () => req('POST', '/mat/no.such/join', { body: { name: 'X' } }) },
         { name: 'User/assign DENIES an unknown competitor id (null scope)', status: 401, body: UNAUTHORIZED,
           run: async w => req('POST', `/mat/${w.adminCode}/matches`, { token: token(w.creator), body: { red: { id: UNKNOWN_UUID }, blue: { name: 'B' } } }) },
         { name: 'create a match answers 404 for an unknown code', status: 404, body: NOT_FOUND,
-          run: async w => req('POST', '/mat/no.such.code/matches', { token: token(w.creator), body: competitors }) },
+          run: async w => req('POST', '/mat/no.such/matches', { token: token(w.creator), body: competitors }) },
         { name: 'a query matCode is ignored (admin path + another mat\'s viewer code in the query -> allowed)', status: 200,
           run: async w => {
               const other = await createWorld(app.db);

@@ -27,7 +27,7 @@ instrument.
 | `workers/roundTimer.test.ts` | Elapsed-minus-pauses ≥ `max_duration` ends the round; pause intervals are excluded from elapsed time; unexpired round untouched |
 | `workers/tickIntervals.test.ts` | `requeueInterval` for all four workers (250ms / 1000ms) and the `queueJob` scheduling contract |
 | `errorMapping.test.ts` | The four error-class → HTTP status/envelope mappings from `src/http/middleware/errors.ts` |
-| `matCode.test.ts` | `MatCode.CODE_REGEXP` word-code vs. UUID discrimination, and its effect on mat lookup in `src/http/middleware/requestState.ts` |
+| `matCode.test.ts` | `MatCode.CODE_REGEXP` emoji-code vs. UUID discrimination, and its effect on mat lookup in `src/http/middleware/requestState.ts` |
 
 ## Deliberately out of scope
 
