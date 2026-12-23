@@ -1,0 +1,65 @@
+{
+  "name": "http.competitors.add.reimport",
+  "route": "POST /competitors",
+  "why": "Posting the same text again adds nothing: every name is \"already in roster\".",
+  "request": {
+    "method": "POST",
+    "path": "/competitors",
+    "as": "outsider",
+    "body": {
+      "csv": "Name,Team,Weight\r\nJane Doe,Atos,61\r\n\"Smith, John\",,\r\nAna Lima,,\r\n,,\r\n\"Kim \"\"KJ\"\" Park\",10th Planet,70\r\n\"Lee\nMin\",Alliance,\r\njane doe,Atos,\r\n,Gracie Barra,80\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB,,\r\nÖmer Çelik,,"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "added": [],
+        "skipped": [
+          {
+            "reason": "already in roster",
+            "row": 2,
+            "value": "Jane Doe"
+          },
+          {
+            "reason": "already in roster",
+            "row": 3,
+            "value": "Smith, John"
+          },
+          {
+            "reason": "already in roster",
+            "row": 4,
+            "value": "Ana Lima"
+          },
+          {
+            "reason": "already in roster",
+            "row": 6,
+            "value": "Kim \"KJ\" Park"
+          },
+          {
+            "reason": "already in roster",
+            "row": 7,
+            "value": "Lee Min"
+          },
+          {
+            "reason": "duplicate",
+            "row": 8,
+            "value": "jane doe"
+          },
+          {
+            "reason": "too long",
+            "row": 10,
+            "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+          },
+          {
+            "reason": "already in roster",
+            "row": 11,
+            "value": "Ömer Çelik"
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  }
+}
