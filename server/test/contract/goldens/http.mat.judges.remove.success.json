@@ -1,0 +1,21 @@
+{
+  "name": "http.mat.judges.remove.success",
+  "route": "DELETE /mat/{matCode}/judges/{userId}",
+  "why": "The creator removes a judge; the body is the mat's remaining judges, the same shape as GET /mat/{matCode}/judges.",
+  "request": {
+    "method": "DELETE",
+    "path": "/mat/<code:join-admin>/judges/<user:judgeA>",
+    "as": "creator",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "judges": []
+      },
+      "status": "ok"
+    }
+  }
+}

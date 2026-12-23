@@ -248,11 +248,14 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
         });
 
 
-        // The permission is attached to the CODE, not to mat membership: anyone
-        // who knows the admin code may create a match on that mat.
-        it('ALLOWS an unrelated authenticated user holding the ADMIN code', async () => {
-            const res = await request('POST', `/mat/${world.adminCode}/matches`, { token: world.outsider, body: competitors });
-            expect(res.status).toBe(200);
+        // Holding the admin code is not enough: judges hold it too.
+        it('DENIES an unrelated authenticated user holding the ADMIN code', async () => {
+            expectDenied(await request('POST', `/mat/${world.adminCode}/matches`, { token: world.outsider, body: competitors }));
+        });
+
+
+        it('DENIES a mat judge holding the ADMIN code', async () => {
+            expectDenied(await request('POST', `/mat/${world.adminCode}/matches`, { token: world.judge, body: competitors }));
         });
 
 
@@ -268,6 +271,47 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
 
         it('DENIES an anonymous request even with the ADMIN code', async () => {
             expectDenied(await request('POST', `/mat/${world.adminCode}/matches`, { body: competitors }));
+        });
+    });
+
+
+    /*******************************************************************************************
+    * MAT SCOPE — manage
+    *******************************************************************************************/
+    describe('Mat / manage — DELETE /mat/:matCode/judges/:userId', () => {
+        let world, judgeId;
+        beforeAll(async () => {
+            world   = await createWorld();
+            judgeId = (await request('GET', `/mat/${world.adminCode}/judges`, { token: world.creator })).body.data.judges[0].id;
+        });
+
+
+        // Judges join with the admin code, so the admin code alone must not grant this.
+        it('DENIES a mat judge holding the ADMIN code', async () => {
+            expectDenied(await request('DELETE', `/mat/${world.adminCode}/judges/${judgeId}`, { token: world.judge }));
+        });
+
+
+        it('DENIES an unrelated authenticated user holding the ADMIN code', async () => {
+            expectDenied(await request('DELETE', `/mat/${world.adminCode}/judges/${judgeId}`, { token: world.outsider }));
+        });
+
+
+        it('DENIES a viewer', async () => {
+            expectDenied(await request('DELETE', `/mat/${world.viewerCode}/judges/${judgeId}`, { token: world.viewer }));
+        });
+
+
+        it('DENIES an anonymous request', async () => {
+            expectDenied(await request('DELETE', `/mat/${world.adminCode}/judges/${judgeId}`));
+        });
+
+
+        it('ALLOWS the mat creator', async () => {
+            const res = await request('DELETE', `/mat/${world.adminCode}/judges/${judgeId}`, { token: world.creator });
+
+            expect(res.status).toBe(200);
+            expect(res.body.data.judges).toEqual([]);
         });
     });
 

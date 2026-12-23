@@ -1,0 +1,25 @@
+{
+  "name": "http.mat.judges.remove.notJudge.404",
+  "route": "DELETE /mat/{matCode}/judges/{userId}",
+  "why": "A user who is not a judge of the mat is a 404 with a userId-keyed error.",
+  "request": {
+    "method": "DELETE",
+    "path": "/mat/<code:join-admin>/judges/<user:outsider>",
+    "as": "creator",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "errors": {
+          "userId": [
+            "not a judge of this mat"
+          ]
+        }
+      },
+      "status": "not found"
+    }
+  }
+}
