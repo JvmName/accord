@@ -1,0 +1,29 @@
+{
+  "name": "http.rounds.score.otherMatchRound.404",
+  "route": "PATCH /match/{matchId}/rounds/score",
+  "why": "A round_id that is not a round of this match is a 404 with an errors object.",
+  "request": {
+    "method": "PATCH",
+    "path": "/match/<match:toClearResult>/rounds/score",
+    "as": "creator",
+    "body": {
+      "blue": 2,
+      "red": 5,
+      "round_id": "<round:open>"
+    }
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "errors": {
+          "round_id": [
+            "not found"
+          ]
+        }
+      },
+      "status": "not found"
+    }
+  }
+}

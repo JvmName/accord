@@ -12,7 +12,7 @@ import path from 'path';
 
 const SERVICES = {
     matchLifecycle:  ['closeMatch', 'competitorForColor', 'endMatch', 'endRound', 'startMatch', 'startRound', 'tryEndRound'],
-    roundLifecycle:  ['finishRound', 'isRoundPaused', 'pauseRound', 'resumeRound', 'setRoundResult'],
+    roundLifecycle:  ['finishRound', 'isRoundPaused', 'pauseRound', 'resumeRound', 'setRoundResult', 'setRoundScore'],
     ridingTimeVotes: ['endRidingTime', 'endVote', 'startRidingTime'],
 };
 

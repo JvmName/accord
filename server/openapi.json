@@ -711,7 +711,7 @@
         "tags": [
           "matches"
         ],
-        "description": "Start a match, assign judges from the mat, and begin the first round",
+        "description": "Start a match, assign judges from the mat, and begin the first round, or the round after `completed_rounds`, which are recorded as already played.",
         "parameters": [
           {
             "schema": {
@@ -722,6 +722,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMatchRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -1037,6 +1047,81 @@
           },
           "422": {
             "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/match/{matchId}/rounds/score": {
+      "patch": {
+        "tags": [
+          "match/rounds"
+        ],
+        "description": "Set the score totals of a round of the match. Only valid while the current round is paused, during a break, or after the match has ended.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "matchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundScoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MatchResponse"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
@@ -1798,6 +1883,70 @@
             "type": "boolean"
           }
         }
+      },
+      "CompletedRoundRequest": {
+        "type": "object",
+        "properties": {
+          "winner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompetitorColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stoppage": {
+            "type": "boolean"
+          },
+          "red_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "blue_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          }
+        }
+      },
+      "StartMatchRequest": {
+        "type": "object",
+        "properties": {
+          "completed_rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletedRoundRequest"
+            },
+            "maxItems": 2
+          }
+        }
+      },
+      "RoundScoreRequest": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "red": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "blue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "round_id",
+          "red",
+          "blue"
+        ]
       },
       "StartRidingTimeVoteRequest": {
         "type": "object",

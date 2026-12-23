@@ -20,7 +20,7 @@ import type { Match, User } from '../db/types';
 import type { DbOrTx } from '../db/repositories/internal';
 import { findMatJudges, findMatById } from '../db/repositories/mats';
 import { claimMatchEnd, claimMatchStart, findMatchById, setMatchJudges } from '../db/repositories/matches';
-import { findLastRound, insertRound } from '../db/repositories/rounds';
+import { findLastRound, insertEndedRound, insertRound } from '../db/repositories/rounds';
 import { findUserById } from '../db/repositories/users';
 import { CommandRefused } from './errors';
 import { finishRound } from './roundLifecycle';
@@ -62,19 +62,49 @@ function callAccessor(this: Record<string, () => Promise<User | null>>, method: 
  * 3. judges of the match's mat (ordered by user_id) copied onto the match with
  *    `belongsToMany#set` semantics (`setMatchJudges`). A missing mat throws a
  *    TypeError
- * 4. `startRound` (throws if an active round exists)
+ * 4. each of `completedRounds` inserted as an already-ended round (see
+ *    `CompletedRound`), so the match starts at round `completedRounds.length + 1`
+ * 5. `startRound` (throws if an active round exists)
  *
  * Not atomic by itself: a throw after step 2 leaves the earlier writes.
  */
-export async function startMatch(db: DbOrTx, match: Pick<Match, 'id' | 'mat_id' | 'started_at'>): Promise<void> {
+export async function startMatch(db: DbOrTx,
+                                 match: Pick<Match, 'id' | 'mat_id' | 'started_at' | 'red_competitor_id' | 'blue_competitor_id'>,
+                                 { completedRounds = [] }: { completedRounds?: readonly CompletedRound[] } = {}): Promise<void> {
     if (match.started_at) throw new Error("This match has already started");
-    if (!(await claimMatchStart(db, match.id, new Date()))) throw new CommandRefused("This match has already started");
+    const startedAt = new Date();
+    if (!(await claimMatchStart(db, match.id, startedAt))) throw new CommandRefused("This match has already started");
 
     const mat    = present(await findMatById(db, match.mat_id), 'the match\'s mat');
     const judges = await findMatJudges(db, mat.id);
     await setMatchJudges(db, match.id, judges.map((judge) => judge.id));
 
+    // One millisecond apart and before the match start, so they sort ahead of the round opened below.
+    for (const [i, completed] of completedRounds.entries()) {
+        const at = new Date(startedAt.getTime() - (completedRounds.length - i));
+        await insertEndedRound(db, {
+            match_id:           match.id,
+            declared_winner_id: completed.winner == 'red' ? match.red_competitor_id
+                              : completed.winner == 'blue' ? match.blue_competitor_id : null,
+            stoppage:           completed.winner ? (completed.stoppage ?? false) : null,
+            red_adjustment:     completed.red_score ?? 0,
+            blue_adjustment:    completed.blue_score ?? 0,
+        }, at);
+    }
+
     await startRound(db, match.id);
+}
+
+/**
+ * A round played before the match was recreated. A winner without stoppage
+ * is a submission, with stoppage a stoppage; without a winner the scores
+ * decide (points, tech fall or tie). Scores default to 0.
+ */
+export interface CompletedRound {
+    winner?:     'red' | 'blue' | null;
+    stoppage?:   boolean;
+    red_score?:  number;
+    blue_score?: number;
 }
 
 

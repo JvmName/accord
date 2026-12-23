@@ -1,0 +1,29 @@
+{
+  "name": "http.rounds.score.roundRunning.400",
+  "route": "PATCH /match/{matchId}/rounds/score",
+  "why": "A running round must be paused first; the message is keyed on round_id.",
+  "request": {
+    "method": "PATCH",
+    "path": "/match/<match:open>/rounds/score",
+    "as": "creator",
+    "body": {
+      "blue": 2,
+      "red": 5,
+      "round_id": "<round:open>"
+    }
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "errors": {
+          "round_id": [
+            "pause the round first"
+          ]
+        }
+      },
+      "status": "bad request"
+    }
+  }
+}

@@ -67,7 +67,7 @@ describe('generateOpenApiDocument', () => {
         const operations = Object.entries(paths)
             .flatMap(([p, item]) => Object.keys(item as object).map(method => `${method.toUpperCase()} ${p}`))
             .sort();
-        expect(operations).toHaveLength(20);
+        expect(operations).toHaveLength(21);
         expect(operations).not.toContain('GET /docs');
     });
 

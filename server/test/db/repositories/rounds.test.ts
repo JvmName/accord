@@ -105,7 +105,9 @@ describe('insertRound / updateRound', () => {
     it('insertRound: created_at (= round start) is now; nullable columns are null', async () => {
         const before = Date.now();
         const row = await Rounds.insertRound(db, { match_id: 'm1' });
-        expect(row).toMatchObject({ match_id: 'm1', ended_at: null, declared_winner_id: null, stoppage: null });
+        expect(row).toMatchObject({
+            match_id: 'm1', ended_at: null, declared_winner_id: null, stoppage: null, red_adjustment: 0, blue_adjustment: 0,
+        });
         expect(row.created_at.getTime()).toBeGreaterThanOrEqual(before);
         expect((await Rounds.findLastRound(db, 'm1'))!.id).toBe(row.id);
     });
@@ -124,5 +126,26 @@ describe('insertRound / updateRound', () => {
             .toMatchObject({ declared_winner_id: null, stoppage: null });
         expect(await Rounds.updateRound(db, 'r1', { stoppage: false })).toMatchObject({ stoppage: false });
         expect(await Rounds.updateRound(db, 'missing', { ended_at: at(1) })).toBeNull();
+    });
+});
+
+describe('setRoundAdjustment', () => {
+    beforeEach(() => insertRows(db, 'rounds', [round('r1', 'm1', 100), round('r2', 'm1', 200)]));
+
+    it('stores absolute values, which may be negative, and bumps updated_at', async () => {
+        const row = await Rounds.setRoundAdjustment(db, 'r1', { red: 3, blue: -2 });
+        expect(row).toMatchObject({ id: 'r1', red_adjustment: 3, blue_adjustment: -2 });
+        expect(row!.updated_at.getTime()).toBeGreaterThan(at(100).getTime());
+        expect((await Rounds.findMatchRounds(db, 'm1'))[1]).toMatchObject({ id: 'r2', red_adjustment: 0, blue_adjustment: 0 });
+    });
+
+    it('a second call replaces the first', async () => {
+        await Rounds.setRoundAdjustment(db, 'r1', { red: 3, blue: -2 });
+        await Rounds.setRoundAdjustment(db, 'r1', { red: 1, blue: 0 });
+        expect((await Rounds.findMatchRounds(db, 'm1'))[0]).toMatchObject({ red_adjustment: 1, blue_adjustment: 0 });
+    });
+
+    it('null for a missing round', async () => {
+        expect(await Rounds.setRoundAdjustment(db, 'missing', { red: 1, blue: 1 })).toBeNull();
     });
 });

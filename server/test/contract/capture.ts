@@ -535,6 +535,13 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    'renderErrors default status is 400 with status text "bad request".',
                    'POST', `/match/${IDS['match:toStart']}/start`, { as: 'creator' });
 
+        await http('http.match.start.completedRounds', 'POST /match/{matchId}/start',
+                   'A recreated match starts at round 3: round 1 recorded as a red submission, round 2 '
+                   + 'as a blue 5-2 points win (the scores are stored as adjustments, with no votes). '
+                   + 'Round 3 opens with its own 60 s clock. match:upcoming is not read after this.',
+                   'POST', `/match/${IDS['match:upcoming']}/start`,
+                   { as: 'creator', body: { completed_rounds: [{ winner: 'red' }, { red_score: 2, blue_score: 5 }] } });
+
         await http('http.match.start.asJudge.401', 'POST /match/{matchId}/start',
                    'Per-role deny: "manage" is mat-creator only, so a match judge is refused.',
                    'POST', `/match/${IDS['match:notStarted']}/start`, { as: 'judgeA' });
@@ -630,6 +637,31 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    + 'match has no ended round to attach a result to.',
                    'PATCH', `/match/${IDS['match:breakNoRounds']}/rounds/result`,
                    { as: 'creator', body: { winner: 'red', stoppage: false } });
+
+        // =====================================================================
+        // PATCH /match/{matchId}/rounds/score
+        // =====================================================================
+        await http('http.rounds.score.success', 'PATCH /match/{matchId}/rounds/score',
+                   'The master sets a round\'s totals during the break. The 0-0 tie left by the '
+                   + 'cleared result becomes a red points win; the payload has no new key, `score` '
+                   + 'carries the totals. Renders mat + judges + rounds.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:toClearResult'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.roundRunning.400', 'PATCH /match/{matchId}/rounds/score',
+                   'A running round must be paused first; the message is keyed on round_id.',
+                   'PATCH', `/match/${IDS['match:open']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:open'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.otherMatchRound.404', 'PATCH /match/{matchId}/rounds/score',
+                   'A round_id that is not a round of this match is a 404 with an errors object.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:open'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.asJudge.401', 'PATCH /match/{matchId}/rounds/score',
+                   'Master only, like every round route.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'judgeA', body: { round_id: IDS['round:toClearResult'], red: 5, blue: 2 } });
 
         // =====================================================================
         // POST /match/{matchId}/rounds/pause and /resume

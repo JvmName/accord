@@ -174,7 +174,7 @@ requestState (resolve the user, mat, match, round) → authorize (the route's ga
 - `User`: `id`, `name`, `api_token`
 - `Mat`: `id`, `name`, `judge_count` (1 when omitted on creation), `creator_id`
 - `Match`: `id`, `mat_id`, `creator_id`, `red_competitor_id`, `blue_competitor_id`, `red_score`, `blue_score` (stored but never sent; scores are computed from votes), `started_at`, `ended_at`, `break_started_at`, `break_duration`
-- `Round`: `id`, `match_id`, `ended_at`, `declared_winner_id`, `stoppage`
+- `Round`: `id`, `match_id`, `ended_at`, `declared_winner_id`, `stoppage`, `red_adjustment`, `blue_adjustment` (points the master set with `PATCH /match/:id/rounds/score`, added to the vote score; may be negative)
 - `RidingTimeVote`: `id`, `round_id`, `judge_id`, `competitor_id`, `ended_at`
 - `RoundPause`: `id`, `round_id`, `paused_at`, `resumed_at`
 
