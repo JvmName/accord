@@ -87,6 +87,18 @@ export async function updateRound(db: DbOrTx, id: string, patch: RoundPatch): Pr
 }
 
 /**
+ * Sets the round's score adjustments to these absolute values (not deltas, so
+ * repeating a call changes nothing). Returns the updated row or `null`.
+ */
+export async function setRoundAdjustment(db: DbOrTx, id: string, adjustment: { red: number; blue: number }): Promise<Round | null> {
+    const [row] = await db.update(rounds)
+        .set({ red_adjustment: adjustment.red, blue_adjustment: adjustment.blue, updated_at: new Date() })
+        .where(eq(rounds.id, id))
+        .returning();
+    return orNull(row);
+}
+
+/**
  * Ends the round only if it is still open, and says whether this call did.
  * Of two callers racing to end a round, exactly one gets `true`.
  */

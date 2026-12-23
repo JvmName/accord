@@ -99,6 +99,8 @@ export const matches = sqliteTable('matches', {
  * `rounds` (createRounds, replaceSubmissionWithWinnerOnRounds).
  * No index on `match_id`: a match has at most a few rounds.
  * `stoppage` is a boolean (stored 0/1/NULL).
+ * `red_adjustment` / `blue_adjustment` are points the master added or removed,
+ * applied on top of the vote-derived score; they may be negative.
  */
 export const rounds = sqliteTable('rounds', {
     id:                 uuidPk(),
@@ -107,6 +109,8 @@ export const rounds = sqliteTable('rounds', {
     ...timestamps(),
     declared_winner_id: text('declared_winner_id'),
     stoppage:           integer('stoppage', { mode: 'boolean' }),
+    red_adjustment:     integer('red_adjustment').notNull().default(0),
+    blue_adjustment:    integer('blue_adjustment').notNull().default(0),
 });
 
 /** `riding_time_votes` (createRidingTimeVotes). Open vote = `ended_at` NULL. */

@@ -68,6 +68,7 @@ export const routeResponses = {
     'POST /match/{matchId}/rounds': envelope(matchResponseSchema),
     'POST /match/{matchId}/rounds/end': envelope(matchResponseSchema),
     'PATCH /match/{matchId}/rounds/result': envelope(matchResponseSchema),
+    'PATCH /match/{matchId}/rounds/score': envelope(matchResponseSchema),
     'POST /match/{matchId}/rounds/pause': envelope(matchResponseSchema),
     'POST /match/{matchId}/rounds/resume': envelope(matchResponseSchema),
 

@@ -140,6 +140,19 @@ Master only. Valid only during the break or after the match has ended.
 }
 ```
 
+### Set a Round Score
+`PATCH /match/:matchId/rounds/score`
+
+Master only. Sets the score of any round of the match to the totals sent, while no round is running: the current round is paused, a break is running, or the match has ended. A running round answers 400 (`round_id`: "pause the round first"); a `round_id` that is not a round of this match answers 404 (`round_id`: "not found"). The server stores the difference from the vote score, so votes after a resume add to the totals sent. The totals decide the round winner (unless a submission or stoppage was recorded), the tech fall and the match winner. Sending the same body twice changes nothing.
+##### request parameters
+`round_id` (string), `red` and `blue` (integers 0 to 99, the totals the round should show)
+##### response
+```
+{
+  "match": MATCH_PAYLOAD (includes `mat`, `judges` and `rounds`)
+}
+```
+
 ### Pause or Resume a Round
 `POST /match/:matchId/rounds/pause`, `POST /match/:matchId/rounds/resume`
 

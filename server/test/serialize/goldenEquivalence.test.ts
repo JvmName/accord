@@ -121,6 +121,7 @@ const RENDERERS = {
     'POST /match/{matchId}/rounds':        async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
     'POST /match/{matchId}/rounds/end':    async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
     'PATCH /match/{matchId}/rounds/result': async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
+    'PATCH /match/{matchId}/rounds/score':  async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ALL, now: NOW }) }),
     'POST /match/{matchId}/rounds/pause':  async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
     'POST /match/{matchId}/rounds/resume': async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
     'POST /match/{matchId}/ridingTime':    async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ROUND, now: NOW }) }),
@@ -275,7 +276,7 @@ describe('GOLDEN EQUIVALENCE: src/serialize over Drizzle rows == the committed g
             .filter((r) => r.goldenStatus === 200 && !['GET /', 'GET /system/healthCheck'].includes(r.route))
             .map((r) => r.name).sort();
         expect(rendered).toEqual(entitySuccess);
-        expect(rendered.length).toBe(38);
+        expect(rendered.length).toBe(39);
     });
 
     it('every rendered payload parses through its route envelope schema', () => {

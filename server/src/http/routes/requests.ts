@@ -15,6 +15,7 @@
  * | POST /mat/:matCode/join            | `name`: string, optional (blank or missing joins as `Anonymous`)     |
  * | POST /mat/:matCode/matches         | `red`, `blue`: `{ id?: UUID string, name?: string }`, one of the two  |
  * | PATCH /match/:matchId/rounds/result| `winner`: `red` \| `blue` \| null, optional; `stoppage`: boolean, optional |
+ * | PATCH /match/:matchId/rounds/score | `round_id`: non-empty string; `red`, `blue`: integers 0 to 99         |
  * | POST /match/:matchId/ridingTime    | `rider`: `red` \| `blue`                                             |
  * | DELETE /match/:matchId/ridingTime  | `rider` is accepted and ignored (installed clients send it)    |
  *
@@ -97,6 +98,24 @@ export const createMatchBody = z.object({
 export const roundResultBody = z.object({
     winner:   colorEnum().nullable().optional(),
     stoppage: z.boolean({ error: 'must be a boolean' }).optional(),
+});
+
+const SCORE_MESSAGE = 'must be an integer from 0 to 99';
+
+/** A round score total, 0 to 99. */
+function scoreTotal() {
+    return z
+        .number({ error: issue => (issue.input === undefined ? 'required' : SCORE_MESSAGE) })
+        .int({ error: SCORE_MESSAGE })
+        .min(0, { error: SCORE_MESSAGE })
+        .max(99, { error: SCORE_MESSAGE });
+}
+
+/** `PATCH /match/:matchId/rounds/score`: the totals the round should show. */
+export const roundScoreBody = z.object({
+    round_id: requiredString(),
+    red:      scoreTotal(),
+    blue:     scoreTotal(),
 });
 
 /** `POST /match/:matchId/ridingTime`. */

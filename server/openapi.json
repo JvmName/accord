@@ -1044,6 +1044,81 @@
         }
       }
     },
+    "/match/{matchId}/rounds/score": {
+      "patch": {
+        "tags": [
+          "match/rounds"
+        ],
+        "description": "Set the score totals of a round of the match. Only valid while the current round is paused, during a break, or after the match has ended.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "matchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundScoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MatchResponse"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/match/{matchId}/rounds/pause": {
       "post": {
         "tags": [
@@ -1798,6 +1873,30 @@
             "type": "boolean"
           }
         }
+      },
+      "RoundScoreRequest": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "red": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "blue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "round_id",
+          "red",
+          "blue"
+        ]
       },
       "StartRidingTimeVoteRequest": {
         "type": "object",
