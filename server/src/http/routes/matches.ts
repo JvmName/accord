@@ -2,7 +2,7 @@
  * Match routes: create a match on a mat, read it, start it, end it.
  */
 import { routeResponses } from '../../contract/responses';
-import { createMatchRequestSchema } from '../../contract/requests';
+import { createMatchRequestSchema, startMatchRequestSchema } from '../../contract/requests';
 import { insertMatch } from '../../db/repositories/matches';
 import { findUserById, insertUser } from '../../db/repositories/users';
 import { transaction } from '../../db/transaction';
@@ -12,7 +12,7 @@ import type { User } from '../../db/types';
 import { present } from '../../domain/present';
 import { defineRoute } from '../route';
 import { FULL_MATCH, NEW_MATCH, renderMatch } from './matchPayload';
-import { createMatchBody, matCodeParams, matchIdParams } from './requests';
+import { createMatchBody, matCodeParams, matchIdParams, startMatchBody } from './requests';
 
 import { logger } from '../../../lib/logger';
 
@@ -69,26 +69,35 @@ export const getMatch = defineRoute({
  * Master only. Copies the mat's judges onto the match and opens round one, in
  * one transaction: an error (answered 500) leaves the match unstarted. A
  * second start that loses the race answers 400.
+ *
+ * A recreated match sends `completed_rounds`: those rounds are recorded as
+ * already played, with their results, and the match opens the next round.
  */
 export const postStartMatch = defineRoute({
     method:    'post',
     path:      '/match/:matchId/start',
     authorize: { scope: 'match', level: 'manage' },
-    request:   { params: matchIdParams },
+    request:   { params: matchIdParams, body: startMatchBody },
     response:  routeResponses['POST /match/{matchId}/start'],
     tags:      ['matches'],
-    openapi:   { description: 'Start a match, assign judges from the mat, and begin the first round', errors: [400] },
+    openapi:   {
+        description: 'Start a match, assign judges from the mat, and begin the first round, or the round after '
+                   + '`completed_rounds`, which are recorded as already played.',
+        body:        startMatchRequestSchema,
+        errors:      [400],
+    },
     handler: async ctx => {
         const match = ctx.currentMatch;
         if (match.started_at) return ctx.renderErrors({ matchId: ['match has already started'] });
 
         try {
-            await transaction(ctx.db, tx => startMatch(tx, match), { behavior: 'immediate' });
+            const completedRounds = ctx.body.completed_rounds ?? [];
+            await transaction(ctx.db, tx => startMatch(tx, match, { completedRounds }), { behavior: 'immediate' });
         } catch (err) {
             if (err instanceof CommandRefused) return ctx.renderErrors({ matchId: [err.message] });
             throw err;
         }
-        logger.info(`Match started: match=${match.id} by user=${ctx.currentUser.id}`);
+        logger.info(`Match started: match=${match.id} completedRounds=${ctx.body.completed_rounds?.length ?? 0} by user=${ctx.currentUser.id}`);
         return { match: await renderMatch(ctx.db, match.id, FULL_MATCH) };
     },
 });

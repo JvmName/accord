@@ -15,6 +15,7 @@
  * | POST /mat/:matCode/join            | `name`: string, optional (blank or missing joins as `Anonymous`)     |
  * | POST /mat/:matCode/matches         | `red`, `blue`: `{ id?: UUID string, name?: string }`, one of the two  |
  * | PATCH /match/:matchId/rounds/result| `winner`: `red` \| `blue` \| null, optional; `stoppage`: boolean, optional |
+ * | POST /match/:matchId/start        | optional; `completed_rounds`: at most 2 of `{ winner?, stoppage?, red_score?, blue_score? }` |
  * | PATCH /match/:matchId/rounds/score | `round_id`: non-empty string; `red`, `blue`: integers 0 to 99         |
  * | POST /match/:matchId/ridingTime    | `rider`: `red` \| `blue`                                             |
  * | DELETE /match/:matchId/ridingTime  | `rider` is accepted and ignored (installed clients send it)    |
@@ -23,6 +24,7 @@
  * wrong type says what it should be.
  */
 import { z } from 'zod';
+import { RDojoKombatRules } from '../../domain/rules';
 
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
@@ -116,6 +118,29 @@ export const roundScoreBody = z.object({
     round_id: requiredString(),
     red:      scoreTotal(),
     blue:     scoreTotal(),
+});
+
+const MAX_COMPLETED_ROUNDS = RDojoKombatRules.maxRounds - 1;
+
+/** A round already played, in `POST /match/:matchId/start`. `stoppage` needs a winner. */
+const completedRound = z
+    .object({
+        winner:     colorEnum().nullable().optional(),
+        stoppage:   z.boolean({ error: 'must be a boolean' }).optional(),
+        red_score:  scoreTotal().optional(),
+        blue_score: scoreTotal().optional(),
+    }, { error: 'must be an object' })
+    .refine(round => !round.stoppage || Boolean(round.winner), { error: 'needs a winner', path: ['stoppage'] });
+
+/**
+ * `POST /match/:matchId/start`. The body is optional: without
+ * `completed_rounds` the match starts at round 1.
+ */
+export const startMatchBody = z.object({
+    completed_rounds: z
+        .array(completedRound, { error: 'must be an array' })
+        .max(MAX_COMPLETED_ROUNDS, { error: `must have at most ${MAX_COMPLETED_ROUNDS} rounds` })
+        .optional(),
 });
 
 /** `POST /match/:matchId/ridingTime`. */

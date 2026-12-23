@@ -100,6 +100,10 @@ All endpoints require an API token in the `x-api-token` header, except `POST /us
 
 ### Start a Match
 `POST /match/:matchId/start`
+
+Master only. Copies the mat's judges onto the match and opens round 1. A match recreated after a technical failure can start at a later round: send the earlier rounds' results in `completed_rounds`, and the match opens round `completed_rounds.length + 1` with that round's clock.
+##### request parameters (optional)
+`completed_rounds`: at most 2 objects, in round order, each with `winner` ("red", "blue" or null, optional), `stoppage` (boolean, optional; only with a winner), `red_score` and `blue_score` (integers 0 to 99, optional, default 0). A winner without stoppage records a submission, with stoppage a stoppage; without a winner the scores decide (points, tech fall or tie). An invalid body answers 400 keyed by path, e.g. `completed_rounds.0.stoppage`: "needs a winner".
 ##### response
 ```
 {

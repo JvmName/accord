@@ -87,8 +87,8 @@ const describeFailure = (name: string, error: z.ZodError) =>
 
 describe('contract schemas vs. goldens', () => {
     it('found the goldens (guards against a silently vacuous suite)', () => {
-        expect(goldenFiles.length).toBe(90);
-        expect(httpGoldens.length).toBe(86);
+        expect(goldenFiles.length).toBe(91);
+        expect(httpGoldens.length).toBe(87);
         expect(wsGoldens.length).toBe(4);
     });
 
@@ -255,6 +255,7 @@ describe('contract request schemas', () => {
         endRoundRequestSchema,
         joinMatRequestSchema,
         roundScoreRequestSchema,
+        startMatchRequestSchema,
         startRidingTimeVoteRequestSchema,
     } = require('../../src/contract');
 
@@ -267,6 +268,7 @@ describe('contract request schemas', () => {
             ['http.rounds.result.stoppage', endRoundRequestSchema],
             ['http.rounds.result.submission', endRoundRequestSchema],
             ['http.rounds.score.success', roundScoreRequestSchema],
+            ['http.match.start.completedRounds', startMatchRequestSchema],
             ['http.ridingTime.start.success', startRidingTimeVoteRequestSchema],
         ];
 

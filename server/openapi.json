@@ -711,7 +711,7 @@
         "tags": [
           "matches"
         ],
-        "description": "Start a match, assign judges from the mat, and begin the first round",
+        "description": "Start a match, assign judges from the mat, and begin the first round, or the round after `completed_rounds`, which are recorded as already played.",
         "parameters": [
           {
             "schema": {
@@ -722,6 +722,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMatchRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -1871,6 +1881,46 @@
           },
           "stoppage": {
             "type": "boolean"
+          }
+        }
+      },
+      "CompletedRoundRequest": {
+        "type": "object",
+        "properties": {
+          "winner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompetitorColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stoppage": {
+            "type": "boolean"
+          },
+          "red_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "blue_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          }
+        }
+      },
+      "StartMatchRequest": {
+        "type": "object",
+        "properties": {
+          "completed_rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletedRoundRequest"
+            },
+            "maxItems": 2
           }
         }
       },
