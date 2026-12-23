@@ -63,6 +63,15 @@ export const endRoundRequestSchema = z.object({
 });
 export type EndRoundRequest = z.infer<typeof endRoundRequestSchema>;
 
+/**
+ * `POST /competitors`: CSV text, a paste of spreadsheet cells, or one name.
+ * Only the first column is read; see `README.md` for the format.
+ */
+export const addCompetitorsRequestSchema = z.object({
+    csv: z.string().min(1),
+});
+export type AddCompetitorsRequest = z.infer<typeof addCompetitorsRequestSchema>;
+
 /** `POST /match/:matchId/ridingTime`. */
 export const startRidingTimeVoteRequestSchema = z.object({
     rider: competitorColorSchema,

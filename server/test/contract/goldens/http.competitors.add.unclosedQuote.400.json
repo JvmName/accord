@@ -1,0 +1,27 @@
+{
+  "name": "http.competitors.add.unclosedQuote.400",
+  "route": "POST /competitors",
+  "why": "Unreadable text is a 400 on `csv`, naming the row where the quote opened.",
+  "request": {
+    "method": "POST",
+    "path": "/competitors",
+    "as": "outsider",
+    "body": {
+      "csv": "name\r\n\"Smith, John\r\nAna Lima"
+    }
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "errors": {
+          "csv": [
+            "row 2: a quote is never closed"
+          ]
+        }
+      },
+      "status": "bad request"
+    }
+  }
+}

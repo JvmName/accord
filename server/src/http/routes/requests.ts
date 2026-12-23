@@ -17,6 +17,7 @@
  * | PATCH /match/:matchId/rounds/result| `winner`: `red` \| `blue` \| null, optional; `stoppage`: boolean, optional |
  * | POST /match/:matchId/ridingTime    | `rider`: `red` \| `blue`                                             |
  * | DELETE /match/:matchId/ridingTime  | `rider` is accepted and ignored (installed clients send it)    |
+ * | POST /competitors                  | `csv`: non-empty string                                              |
  *
  * Messages: a missing or empty required value is `required`; a value of the
  * wrong type says what it should be.
@@ -44,6 +45,7 @@ function colorEnum() {
 export const matIdParams    = z.object({ matId: z.string() });
 export const matCodeParams  = z.object({ matCode: z.string() });
 export const matchIdParams  = z.object({ matchId: z.string() });
+export const competitorIdParams = z.object({ competitorId: z.string() });
 
 // ---------------------------------------------------------------------------
 // Bodies / queries.
@@ -97,6 +99,11 @@ export const createMatchBody = z.object({
 export const roundResultBody = z.object({
     winner:   colorEnum().nullable().optional(),
     stoppage: z.boolean({ error: 'must be a boolean' }).optional(),
+});
+
+/** `POST /competitors`. */
+export const addCompetitorsBody = z.object({
+    csv: requiredString(),
 });
 
 /** `POST /match/:matchId/ridingTime`. */

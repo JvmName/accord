@@ -57,6 +57,11 @@ export async function runGates(spec: AuthorizeSpec, state: RequestState, loaders
             await assertCan(subject, 'create', { kind: 'matClass' }, loaders);
             return null;
 
+        case 'user':
+            // The caller's own data (their roster): a user is all it takes.
+            if (!state.currentUser) return renderUnauthorized();
+            return null;
+
         case 'mat':
             // Unauthenticated BY DESIGN: a mat's page is public. A missing mat
             // is a 404.

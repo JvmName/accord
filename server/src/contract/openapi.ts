@@ -83,6 +83,7 @@ const taggedSchemas: z.ZodType[] = [
     tagSchema('CreateMatchRequest', contract.createMatchRequestSchema),
     tagSchema('EndRoundRequest', contract.endRoundRequestSchema),
     tagSchema('StartRidingTimeVoteRequest', contract.startRidingTimeVoteRequestSchema),
+    tagSchema('AddCompetitorsRequest', contract.addCompetitorsRequestSchema),
 
     // --- Response payloads (the `data` shape, unwrapped; `buildPaths` adds the envelope). ---
     tagSchema('CreateUserResponse', contract.createUserResponseSchema),
@@ -91,6 +92,9 @@ const taggedSchemas: z.ZodType[] = [
     tagSchema('JoinMatResponse', contract.joinMatResponseSchema),
     tagSchema('JudgesResponse', contract.judgesResponseSchema),
     tagSchema('ViewersResponse', contract.viewersResponseSchema),
+    tagSchema('CompetitorsResponse', contract.competitorsResponseSchema),
+    tagSchema('RosterSkipReason', contract.rosterSkipReasonSchema),
+    tagSchema('AddCompetitorsResponse', contract.addCompetitorsResponseSchema),
 ];
 
 // ---------------------------------------------------------------------------
@@ -166,6 +170,7 @@ function gateStatuses(spec: AuthorizeSpec): ErrorStatus[] {
     switch (spec.scope) {
         case 'none':    return [];
         case 'newMat':  return [401];
+        case 'user':    return [401];
         case 'mat':     return [404];                 // public, but a missing mat is a 404
         case 'matCode':
             if (spec.level === 'public') return [];

@@ -17,6 +17,7 @@ import type {
     riding_time_votes,
     round_pauses,
     rounds,
+    user_competitors,
     users,
 } from './schema';
 
@@ -49,6 +50,9 @@ export type NewMatViewer = InferInsertModel<typeof mats_viewers>;
 
 export type JudgeMatch = InferSelectModel<typeof judges_matches>;
 export type NewJudgeMatch = InferInsertModel<typeof judges_matches>;
+
+export type UserCompetitor = InferSelectModel<typeof user_competitors>;
+export type NewUserCompetitor = InferInsertModel<typeof user_competitors>;
 
 /* ----------------------------------------------------------------------------
  * Compile-time assertions (erased at runtime; `bun run typecheck` checks them).

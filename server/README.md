@@ -20,6 +20,55 @@ All endpoints require an API token in the `x-api-token` header, except `POST /us
 ```
 
 
+## Competitors
+Each user has a competitor roster, shared across all of their mats. Entries are users (`USER_PAYLOAD`).
+
+### List the Roster
+`GET /competitors`
+##### response
+```
+{
+  "competitors": [USER_PAYLOAD] (sorted by name)
+}
+```
+
+### Add to the Roster
+`POST /competitors`
+##### request parameters
+`csv`: CSV text, a paste of spreadsheet cells, or one name. A paste from Google Sheets works (it is tab-separated).
+```
+name,notes
+Jane Doe,blue belt
+"Smith, John",
+Ana Lima
+```
+- One competitor per row. **Only the first column is read**; anything to its right is ignored, so people can keep teams, weights or notes there.
+- The header row is optional. A first row whose first cell is `name`, `names`, `competitor` or `competitors` (any case) is skipped.
+- Blank rows and rows with a blank first cell are skipped silently.
+- Names are trimmed and inner whitespace collapsed; 1–100 characters; at most 500 rows.
+- Duplicate names (case-insensitive) within the file are reported, not imported twice.
+
+The delimiter is a tab if the first non-blank line has one, otherwise a comma. Quoted fields may hold commas, line breaks and `""`; a UTF-8 BOM is ignored; the text may be at most 64 KB. Names already in the roster (case-insensitive) are skipped, so posting the same text twice adds nothing.
+##### response
+`row` is the spreadsheet row, counting the header and blank rows. `reason` is `duplicate`, `too long` or `already in roster`.
+```
+{
+  "added": [{ "row": 2, "id": "...", "name": "Jane Doe" }],
+  "skipped": [{ "row": 5, "value": "jane doe", "reason": "duplicate" }]
+}
+```
+Unreadable text is a 400 on `csv`: `row 7: a quote is never closed`, `the list has more than 500 names` or `the list is larger than 64 KB`.
+
+### Remove from the Roster
+`DELETE /competitors/:competitorId` (the user is kept; 404 if the id is not in the caller's roster)
+##### response
+```
+{
+  "competitors": [USER_PAYLOAD] (the remaining roster)
+}
+```
+
+
 ## Mats
 
 ### Create a Mat ###
@@ -91,6 +140,8 @@ All endpoints require an API token in the `x-api-token` header, except `POST /us
 `red[name]` OR `red[id]`, `blue[name]` OR `blue[id]`
 
 *Passing a name will create a new user. Passing an id will use an existing user*
+
+Both competitors are added to the caller's competitor roster.
 ##### response
 ```
 {

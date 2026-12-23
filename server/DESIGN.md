@@ -49,6 +49,7 @@ The client (`app/shared/.../network/`) decodes these bytes exactly; `test/contra
 - **Datetimes are ISO 8601 UTC text, typed `Date`** (`isoDateTime` in `src/db/columns.ts`). It is the only supported format.
 - **Ids are text UUIDs** generated in the app. There are **no foreign keys** and no database defaults for ids or timestamps; repositories set `created_at` and `updated_at`.
 - **Ordering is explicit:** judges by user id, rounds by `created_at` then insertion, a mat's current match by `created_at`. Nothing relies on an index happening to return rows in some order.
+- **Rosters** (`user_competitors`) link a user to the users they pick as competitors, across all their mats. Removing an entry never deletes the user, since old matches reference it. Creating a match adds both competitors. Import compares names case-insensitively in JS; the list sorts with SQLite `NOCASE`, which folds only ASCII, so a name starting with a non-ASCII letter sorts after `Z`.
 - **One query loads a match** (`findMatchGraph`), so a render or a worker tick costs a few queries instead of dozens.
 
 ## Tests

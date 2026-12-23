@@ -1,7 +1,9 @@
+DELETE /competitors/{competitorId}
 DELETE /mat/{matCode}/join
 DELETE /match/{matchId}/ridingTime
 GET /
 GET /async-docs.json
+GET /competitors
 GET /docs
 GET /docs.json
 GET /mat/{matCode}/judges
@@ -10,6 +12,7 @@ GET /mat/{matId}
 GET /match/{matchId}
 GET /system/healthCheck
 PATCH /match/{matchId}/rounds/result
+POST /competitors
 POST /mat/{matCode}/join
 POST /mat/{matCode}/matches
 POST /match/{matchId}/end
@@ -21,4 +24,4 @@ POST /match/{matchId}/rounds/resume
 POST /match/{matchId}/start
 POST /mats
 POST /users
-TOTAL: 23
+TOTAL: 26

@@ -1,0 +1,34 @@
+{
+  "name": "http.competitors.delete.success",
+  "route": "DELETE /competitors/{competitorId}",
+  "why": "Removing an entry answers the remaining roster. The user itself is kept.",
+  "request": {
+    "method": "DELETE",
+    "path": "/competitors/<user:red>",
+    "as": "creator",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "competitors": [
+          {
+            "id": "<user:blue>",
+            "name": "Blair Blue"
+          },
+          {
+            "id": "<uuid:1>",
+            "name": "Fresh Blue"
+          },
+          {
+            "id": "<uuid:2>",
+            "name": "Fresh Red"
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  }
+}

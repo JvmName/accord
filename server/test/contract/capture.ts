@@ -720,6 +720,44 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    { as: 'judgeA' });
 
         // =====================================================================
+        // Competitor roster
+        // =====================================================================
+        await http('http.competitors.list.afterMatches', 'GET /competitors',
+                   'Every competitor of a match the creator made above joined their roster: new names '
+                   + 'and existing users alike, each once, sorted by name.',
+                   'GET', '/competitors', { as: 'creator' });
+
+        await http('http.competitors.list.unauthenticated.401', 'GET /competitors',
+                   'A roster belongs to a user, so the route needs a token.',
+                   'GET', '/competitors');
+
+        const sheetsExport = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'roster', 'sheets-export.csv'), 'utf8');
+        await http('http.competitors.add.sheetsExport', 'POST /competitors',
+                   'A Google Sheets CSV download: header skipped, first column only, quoted comma and '
+                   + 'line break, blank rows skipped silently, a duplicate and a too-long name reported by row.',
+                   'POST', '/competitors', { as: 'outsider', body: { csv: sheetsExport } });
+
+        await http('http.competitors.add.reimport', 'POST /competitors',
+                   'Posting the same text again adds nothing: every name is "already in roster".',
+                   'POST', '/competitors', { as: 'outsider', body: { csv: sheetsExport } });
+
+        await http('http.competitors.add.unclosedQuote.400', 'POST /competitors',
+                   'Unreadable text is a 400 on `csv`, naming the row where the quote opened.',
+                   'POST', '/competitors', { as: 'outsider', body: { csv: 'name\r\n"Smith, John\r\nAna Lima' } });
+
+        await http('http.competitors.add.missingCsv.400', 'POST /competitors',
+                   'The usual validation envelope for a missing body key.',
+                   'POST', '/competitors', { as: 'outsider', body: {} });
+
+        await http('http.competitors.delete.notInRoster.404', 'DELETE /competitors/{competitorId}',
+                   'An id that is not in the caller\'s roster (here, the creator\'s entry) is a 404.',
+                   'DELETE', `/competitors/${IDS['user:red']}`, { as: 'outsider' });
+
+        await http('http.competitors.delete.success', 'DELETE /competitors/{competitorId}',
+                   'Removing an entry answers the remaining roster. The user itself is kept.',
+                   'DELETE', `/competitors/${IDS['user:red']}`, { as: 'creator' });
+
+        // =====================================================================
         // WebSocket surface
         // =====================================================================
         await captureWebSocketEvents({
