@@ -399,6 +399,7 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
             expectDenied(await request('POST',  `/match/${match.id}/rounds`,        { token: world.judge }));
             expectDenied(await request('POST',  `/match/${match.id}/rounds/end`,    { token: world.judge }));
             expectDenied(await request('PATCH', `/match/${match.id}/rounds/result`, { token: world.judge, body: { winner: 'red' } }));
+            expectDenied(await request('PATCH', `/match/${match.id}/rounds/score`,  { token: world.judge, body: { round_id: 'x', red: 1, blue: 0 } }));
         });
 
 

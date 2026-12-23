@@ -1,17 +1,21 @@
 /**
  * Round lifecycle commands: `finishRound`, `pauseRound`, `resumeRound`,
- * `setRoundResult` and the supporting `isRoundPaused`.
+ * `setRoundResult`, `setRoundScore` and the supporting `isRoundPaused`.
  *
  * Same rules as `matchLifecycle.ts`: plain async functions, no classes, no
  * caching, no WebSocket emission, conditional writes where two connections can
  * race, every command resolves to `undefined` (`finishRound` to a boolean).
  */
 import { present } from '../domain/present';
-import type { Round, RoundPause } from '../db/types';
+import type { Match, Round, RoundPause } from '../db/types';
 import type { DbOrTx } from '../db/repositories/internal';
-import { findMatchById, updateMatch } from '../db/repositories/matches';
-import { claimRoundEnd, findCurrentPause, findMatchRounds, insertRoundPause, resumeOpenPauses, setPauseResumed, updateRound } from '../db/repositories/rounds';
+import { findMatchById, findMatchGraph, updateMatch } from '../db/repositories/matches';
+import {
+    claimRoundEnd, findCurrentPause, findMatchRounds, insertRoundPause, resumeOpenPauses, setPauseResumed, setRoundAdjustment, updateRound,
+} from '../db/repositories/rounds';
 import { findOpenRoundVotes } from '../db/repositories/votes';
+import { currentPause, roundVoteScore } from '../domain/roundOutcome';
+import { CommandRefused } from './errors';
 import { closeMatch, competitorForColor } from './matchLifecycle';
 import { endVote } from './ridingTimeVotes';
 
@@ -153,4 +157,28 @@ export async function setRoundResult(db: DbOrTx, round: Round, { winner, stoppag
     }
 
     await updateRound(db, round.id, { declared_winner_id: declaredWinnerId, stoppage: newStoppage });
+}
+
+
+/**
+ * Sets the round's score to the totals the master typed, by storing their
+ * difference from the vote score as the round's adjustments.
+ *
+ * `CommandRefused('pause the round first')` while the match has an open round
+ * that is not paused. Otherwise (a paused round, a break, an ended match) any
+ * round of the match can be set. In those windows the vote score does not
+ * move, so the stored total is exactly `totals`, and repeating the call
+ * changes nothing.
+ */
+export async function setRoundScore(db: DbOrTx,
+                                    match: Pick<Match, 'id'>,
+                                    round: Pick<Round, 'id'>,
+                                    totals: { red: number; blue: number }): Promise<void> {
+    const graph = present(await findMatchGraph(db, match.id), 'the match');
+    const open  = graph.rounds.find((r) => !r.ended_at);
+    if (open && !currentPause(open.pauses)) throw new CommandRefused('pause the round first');
+
+    const target = present(graph.rounds.find((r) => r.id == round.id), 'the round');
+    const votes  = roundVoteScore(graph, target, new Date());
+    await setRoundAdjustment(db, round.id, { red: totals.red - votes.redScore, blue: totals.blue - votes.blueScore });
 }

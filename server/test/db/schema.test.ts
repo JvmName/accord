@@ -14,7 +14,7 @@ const EXPECTED_COLUMNS = {
     mat_codes:         ['id', 'mat_id', 'code', 'role', 'created_at', 'updated_at'],
     matches:           ['id', 'creator_id', 'mat_id', 'red_competitor_id', 'blue_competitor_id', 'red_score', 'blue_score',
                         'started_at', 'ended_at', 'created_at', 'updated_at', 'break_started_at', 'break_duration'],
-    rounds:            ['id', 'match_id', 'ended_at', 'created_at', 'updated_at', 'declared_winner_id', 'stoppage'],
+    rounds:            ['id', 'match_id', 'ended_at', 'created_at', 'updated_at', 'declared_winner_id', 'stoppage', 'red_adjustment', 'blue_adjustment'],
     riding_time_votes: ['id', 'round_id', 'judge_id', 'competitor_id', 'ended_at', 'created_at', 'updated_at'],
     round_pauses:      ['id', 'round_id', 'paused_at', 'resumed_at', 'created_at', 'updated_at'],
     judges_mats:       ['mat_id', 'user_id', 'created_at', 'updated_at'],

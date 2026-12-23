@@ -8,19 +8,23 @@
  * sends the PATCH, so a round can stay without a result; that is a valid
  * state, not an error.
  *
+ * `PATCH .../rounds/score` sets the totals of any round of the match while
+ * no round is running: the current round paused, a break, or after the end.
+ *
  * A failed command answers 400 with its message under `matchId`. The 422s
  * are the routes' own preconditions; their bodies carry no `status` key,
  * which the client cannot decode, but that is what it receives today.
  */
 import { routeResponses } from '../../contract/responses';
-import { endRoundRequestSchema } from '../../contract/requests';
-import { findLastRound } from '../../db/repositories/rounds';
+import { endRoundRequestSchema, roundScoreRequestSchema } from '../../contract/requests';
+import { findLastRound, findMatchRounds } from '../../db/repositories/rounds';
 import type { Match } from '../../db/types';
 import { endRound, startRound } from '../../services/matchLifecycle';
-import { pauseRound, resumeRound, setRoundResult } from '../../services/roundLifecycle';
+import { CommandRefused } from '../../services/errors';
+import { pauseRound, resumeRound, setRoundResult, setRoundScore } from '../../services/roundLifecycle';
 import { defineRoute } from '../route';
-import { MATCH_WITHOUT_JUDGES, renderMatch } from './matchPayload';
-import { matchIdParams, roundResultBody } from './requests';
+import { FULL_MATCH, MATCH_WITHOUT_JUDGES, renderMatch } from './matchPayload';
+import { matchIdParams, roundResultBody, roundScoreBody } from './requests';
 
 import { logger } from '../../../lib/logger';
 
@@ -116,6 +120,41 @@ export const patchRoundResult = defineRoute({
 });
 
 /**
+ * Sets a round's score: the body carries the totals the round should show.
+ * A `round_id` that is not a round of this match answers 404 under
+ * `round_id`; a running round answers 400 under `round_id`.
+ */
+export const patchRoundScore = defineRoute({
+    method:    'patch',
+    path:      '/match/:matchId/rounds/score',
+    authorize: { scope: 'match', level: 'manage' },
+    request:   { params: matchIdParams, body: roundScoreBody },
+    response:  routeResponses['PATCH /match/{matchId}/rounds/score'],
+    tags:      ['match/rounds'],
+    openapi:   {
+        description: 'Set the score totals of a round of the match. Only valid while the current round is paused, '
+                   + 'during a break, or after the match has ended.',
+        body:        roundScoreRequestSchema,
+        errors:      [400, 404],
+    },
+    handler: async ctx => {
+        const match = ctx.currentMatch;
+        const { round_id, red, blue } = ctx.body;
+        const round = (await findMatchRounds(ctx.db, match.id)).find((r) => r.id == round_id);
+        if (!round) return ctx.renderErrors({ round_id: ['not found'] }, 404);
+
+        try {
+            await setRoundScore(ctx.db, match, round, { red, blue });
+        } catch (err) {
+            if (err instanceof CommandRefused) return ctx.renderErrors({ round_id: [err.message] });
+            throw err;
+        }
+        logger.info(`Round score set: match=${match.id} round=${round.id} red=${red} blue=${blue} by user=${ctx.currentUser.id}`);
+        return { match: await renderMatch(ctx.db, match.id, FULL_MATCH) };
+    },
+});
+
+/**
  * Master only. The permission level is named `pause` and would also admit
  * match judges, but the master check runs first, so judges are refused.
  * Only the master may pause or resume.
@@ -169,4 +208,4 @@ export const postResumeRound = defineRoute({
     },
 });
 
-export const roundRoutes = [postStartRound, postEndRound, patchRoundResult, postPauseRound, postResumeRound] as const;
+export const roundRoutes = [postStartRound, postEndRound, patchRoundResult, patchRoundScore, postPauseRound, postResumeRound] as const;

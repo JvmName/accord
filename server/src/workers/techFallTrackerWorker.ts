@@ -1,6 +1,8 @@
 /**
  * Ends any open round in which a competitor has reached the tech-fall score
- * for that round number, then emits `round.tech-fall` once.
+ * for that round number, then emits `round.tech-fall` once. The score
+ * includes the master's adjustments, so an adjustment past the threshold on a
+ * paused round ends it on the next tick.
  */
 import { present } from '../domain/present';
 import { findMatchGraph, findMatchGraphsByIds, type MatchGraph } from '../db/repositories/matches';

@@ -63,6 +63,17 @@ export const endRoundRequestSchema = z.object({
 });
 export type EndRoundRequest = z.infer<typeof endRoundRequestSchema>;
 
+/**
+ * `PATCH /match/:matchId/rounds/score`. `red` and `blue` are the totals the
+ * round should show; the server stores their difference from the vote score.
+ */
+export const roundScoreRequestSchema = z.object({
+    round_id: z.string().min(1),
+    red: z.number().int().min(0).max(99),
+    blue: z.number().int().min(0).max(99),
+});
+export type RoundScoreRequest = z.infer<typeof roundScoreRequestSchema>;
+
 /** `POST /match/:matchId/ridingTime`. */
 export const startRidingTimeVoteRequestSchema = z.object({
     rider: competitorColorSchema,

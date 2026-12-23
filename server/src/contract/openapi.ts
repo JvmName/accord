@@ -82,6 +82,7 @@ const taggedSchemas: z.ZodType[] = [
     tagSchema('CompetitorRequest', contract.competitorRequestSchema),
     tagSchema('CreateMatchRequest', contract.createMatchRequestSchema),
     tagSchema('EndRoundRequest', contract.endRoundRequestSchema),
+    tagSchema('RoundScoreRequest', contract.roundScoreRequestSchema),
     tagSchema('StartRidingTimeVoteRequest', contract.startRidingTimeVoteRequestSchema),
 
     // --- Response payloads (the `data` shape, unwrapped; `buildPaths` adds the envelope). ---

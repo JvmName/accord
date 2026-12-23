@@ -632,6 +632,31 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    { as: 'creator', body: { winner: 'red', stoppage: false } });
 
         // =====================================================================
+        // PATCH /match/{matchId}/rounds/score
+        // =====================================================================
+        await http('http.rounds.score.success', 'PATCH /match/{matchId}/rounds/score',
+                   'The master sets a round\'s totals during the break. The 0-0 tie left by the '
+                   + 'cleared result becomes a red points win; the payload has no new key, `score` '
+                   + 'carries the totals. Renders mat + judges + rounds.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:toClearResult'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.roundRunning.400', 'PATCH /match/{matchId}/rounds/score',
+                   'A running round must be paused first; the message is keyed on round_id.',
+                   'PATCH', `/match/${IDS['match:open']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:open'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.otherMatchRound.404', 'PATCH /match/{matchId}/rounds/score',
+                   'A round_id that is not a round of this match is a 404 with an errors object.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'creator', body: { round_id: IDS['round:open'], red: 5, blue: 2 } });
+
+        await http('http.rounds.score.asJudge.401', 'PATCH /match/{matchId}/rounds/score',
+                   'Master only, like every round route.',
+                   'PATCH', `/match/${IDS['match:toClearResult']}/rounds/score`,
+                   { as: 'judgeA', body: { round_id: IDS['round:toClearResult'], red: 5, blue: 2 } });
+
+        // =====================================================================
         // POST /match/{matchId}/rounds/pause and /resume
         // =====================================================================
         await http('http.rounds.resume.notPaused.400', 'POST /match/{matchId}/rounds/resume',

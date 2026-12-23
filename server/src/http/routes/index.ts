@@ -7,7 +7,7 @@
  * `test/http/routeTable.test.ts` asserts this list equals
  * `test/fixtures/route-table.txt` exactly (as a sorted set).
  *
- * All 23 routes are declared here, and the application (`../server.ts`)
+ * All 24 routes are declared here, and the application (`../server.ts`)
  * serves every one of them; the three docs routes only in development.
  */
 import { matRoutes } from './mats';

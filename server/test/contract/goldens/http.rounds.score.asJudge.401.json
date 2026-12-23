@@ -1,0 +1,23 @@
+{
+  "name": "http.rounds.score.asJudge.401",
+  "route": "PATCH /match/{matchId}/rounds/score",
+  "why": "Master only, like every round route.",
+  "request": {
+    "method": "PATCH",
+    "path": "/match/<match:toClearResult>/rounds/score",
+    "as": "judgeA",
+    "body": {
+      "blue": 2,
+      "red": 5,
+      "round_id": "<round:toClearResult>"
+    }
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": null,
+      "status": "unauthorized"
+    }
+  }
+}
