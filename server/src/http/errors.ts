@@ -30,12 +30,6 @@ export class ValidationError extends Error {
     }
 }
 
-/**
- * Thrown by a `notImplemented()` placeholder handler, which would surface as
- * a loud 500, never as a silent success.
- */
-export class NotImplementedError extends Error {}
-
 interface DriverError {
     code?: unknown;
     message?: unknown;

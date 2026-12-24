@@ -32,7 +32,6 @@ import { errorMiddleware, type ErrorLogger } from './middleware/errors';
 import { getRequestState, requestStateMiddleware } from './middleware/requestState';
 import { getParsedRequest, validateMiddleware } from './middleware/validate';
 import { repositoryLoaders, type Subject } from './permissions';
-import { isPlaceholder } from './route';
 import type { AnyRouteDefinition, ContextHelpers } from './types';
 
 export interface HttpDeps {
@@ -41,6 +40,8 @@ export interface HttpDeps {
     /** Register DEV-only routes (the docs routes) and log 400/500 errors. */
     dev?: boolean;
     logger?: ErrorLogger;
+    /** Whether the worker process has a socket connected. Defaults to true. */
+    workerConnected?: () => boolean;
 }
 
 /**
@@ -58,6 +59,7 @@ function handlerMiddleware(route: AnyRouteDefinition, deps: HttpDeps) {
             renderErrors,
             renderNotFound,
             renderUnauthorized,
+            workerConnected: deps.workerConnected ?? (() => true),
             authorize: (action, scope, subject?: Subject) =>
                 assertCan(subject ?? { user: state.currentUser, matCode: state.currentMatCode }, action, scope, loaders),
         };
@@ -115,18 +117,6 @@ export function routeChain(route: AnyRouteDefinition, deps: HttpDeps): Array<Req
         handlerMiddleware(route, deps),
         errorMiddleware({ dev: deps.dev, logger: deps.logger }),
     ];
-}
-
-/**
- * Throws if any route still carries a `notImplemented()` placeholder, so a
- * half-written route can never be served.
- */
-export function assertImplemented(routes: readonly AnyRouteDefinition[]): void {
-    for (const route of routes) {
-        if (isPlaceholder(route.handler)) {
-            throw new Error(`${route.method.toUpperCase()} ${route.path} has no handler`);
-        }
-    }
 }
 
 /**

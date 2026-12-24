@@ -10,7 +10,7 @@ import pinoHttp from 'pino-http';
 import responseTime from 'response-time';
 import { loadConfig } from '../config';
 import { createLazyDb, type Db } from '../db';
-import { assertImplemented, registerRoutes } from './router';
+import { registerRoutes } from './router';
 import { routes } from './routes';
 import { generatedOpenApiDocument } from './routes/system';
 import { WebSocketServer } from '../ws/webSocketServer';
@@ -140,11 +140,10 @@ export class ApplicationServer {
      */
     mountRoutes(): void {
         if (this.#routesMounted) return;
-        assertImplemented(routes);
         this.#routesMounted = true;
 
         if (this.#openApiValidation) this.use(...openApiValidatorMiddleware());
-        registerRoutes(this.#app, routes, { db: this.db, dev: this.#dev, logger });
+        registerRoutes(this.#app, routes, { db: this.db, dev: this.#dev, logger, workerConnected: () => this.#webSocketServer?.hasWorker() ?? false });
     }
 
     setupMiddleware(): void {
@@ -153,9 +152,7 @@ export class ApplicationServer {
         this.use(express.json({ type: ['application/json', 'text/plain'] }));
         this.use(express.urlencoded({ extended: true }));
         this.use(responseTime());
-        this.use(express.static('public'));
         this.use(loggingMiddleware());
-        this.use('/static', express.static(`${process.cwd()}/public`));
         this.use(connectionAbortedMiddleware);
     }
 
