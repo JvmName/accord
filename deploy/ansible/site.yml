@@ -46,9 +46,11 @@
       loop: "{{ [deploy_ssh_public_key] + admin_ssh_public_keys }}"
 
     # Keys are in place above, so turning passwords off cannot lock anyone out.
+    # sshd takes the first value it reads, so this must sort before the image's
+    # own drop-in (50-cloud-init.conf may allow passwords).
     - name: Only allow key logins, and not as root
       ansible.builtin.copy:
-        dest: /etc/ssh/sshd_config.d/99-accord.conf
+        dest: /etc/ssh/sshd_config.d/00-accord.conf
         content: |
           PasswordAuthentication no
           PermitRootLogin no

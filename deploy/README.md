@@ -27,6 +27,7 @@ One Ubuntu 24.04 VPS runs the API (`api.rdk.d5a.dev`) and the web client (`rdk.d
 Not done yet, since no VPS has existed:
 
 - The playbook runs cleanly, and Caddy gets both certificates.
+- `sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'` shows `no` for both, and `sudo fail2ban-client status sshd` shows the jail running.
 - Both deploy workflows run (API image, web client rsync) and the web client loads.
 - `/system/healthCheck` is 200, becomes 503 when the worker is killed, and the uptime monitor alerts.
 - A real client works against it over HTTP and WebSocket: JVM, Android and the wasm web client.
