@@ -1,4 +1,4 @@
-# Prepares a fresh Ubuntu 24.04 VPS to run the stack. Safe to run again.
+# Prepares a fresh Ubuntu 26.04 VPS to run the stack. Safe to run again.
 #   ansible-playbook -i <ip>, -u <login user> -e @vars.yml site.yml
 # Needs the community.general and ansible.posix collections (both are in the `ansible` package).
 - name: Accord server
@@ -17,11 +17,14 @@
       delegate_to: localhost
       become: false
 
-    - name: Install packages
+    - name: Apply pending upgrades
       ansible.builtin.apt:
         update_cache: true
         cache_valid_time: 3600
         upgrade: safe
+
+    - name: Install packages
+      ansible.builtin.apt:
         name:
           - docker.io
           - docker-compose-v2

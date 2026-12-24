@@ -1,6 +1,6 @@
 # Deploying to a VPS
 
-One Ubuntu 24.04 VPS runs the API (`api.rdk.d5a.dev`) and the web client (`rdk.d5a.dev`) with Docker Compose and Caddy (TLS). The app is live about a month a year, so the box is built from this directory each season and thrown away afterwards. GitHub Actions does the deploys.
+One Ubuntu 26.04 VPS runs the API (`api.rdk.d5a.dev`) and the web client (`rdk.d5a.dev`) with Docker Compose and Caddy (TLS). The app is live about a month a year, so the box is built from this directory each season and thrown away afterwards. GitHub Actions does the deploys.
 
 ## One-time setup
 
@@ -10,7 +10,7 @@ One Ubuntu 24.04 VPS runs the API (`api.rdk.d5a.dev`) and the web client (`rdk.d
 
 ## Each season
 
-1. **Create the VPS** (Ubuntu 24.04) in OVH with your own SSH key. Note its IP.
+1. **Create the VPS** (Ubuntu 26.04) in OVH with your own SSH key. Note its IP.
 2. **DNS:** point the `A` record for `rdk.d5a.dev` at the IP (TTL 300). The CNAME follows it.
 3. **Provision** from your laptop (needs `ansible`):
    ```bash
