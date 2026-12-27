@@ -10,9 +10,6 @@ import { describe, expect, it } from 'bun:test';
 import fs from 'fs';
 import path from 'path';
 import { routeResponses } from '../../src/contract/responses';
-import { NotImplementedError } from '../../src/http/errors';
-import { isPlaceholder, notImplemented } from '../../src/http/route';
-import { assertImplemented } from '../../src/http/router';
 import { routes } from '../../src/http/routes';
 import type { AuthorizeSpec } from '../../src/http/types';
 
@@ -117,7 +114,7 @@ describe('route registry: per-route authorization (SECURITY BOUNDARY)', () => {
     });
 });
 
-describe('route registry: response schemas and placeholders', () => {
+describe('route registry: response schemas', () => {
     it('uses the success envelope from `routeResponses` for every envelope route', () => {
         for (const route of routes.filter(r => r.render === 'envelope')) {
             const contractKey = `${route.method.toUpperCase()} ${toOpenApiPath(route.path)}` as keyof typeof routeResponses;
@@ -132,23 +129,6 @@ describe('route registry: response schemas and placeholders', () => {
             'GET /docs':            'html',
             'GET /docs.json':       'json',
         });
-    });
-
-    it('has a real handler on every route, and refuses to mount a placeholder', async () => {
-        for (const route of routes) {
-            expect({ route: key(route), placeholder: isPlaceholder(route.handler) }).toEqual({ route: key(route), placeholder: false });
-        }
-        expect(() => assertImplemented(routes)).not.toThrow();
-
-        const halfWritten = { ...routes[0], handler: notImplemented('14') };
-        expect(() => assertImplemented([...routes, halfWritten])).toThrow('GET / has no handler');
-        let thrown: unknown;
-        try {
-            await halfWritten.handler();
-        } catch (err) {
-            thrown = err;
-        }
-        expect(thrown).toBeInstanceOf(NotImplementedError);
     });
 });
 

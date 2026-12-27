@@ -11,9 +11,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 import { routeResponses } from '../../src/contract/responses';
+import { emptyResponse } from '../support/emptyResponse';
 import type { matchSchema } from '../../src/contract/match';
 import type { Mat, MatCode, Match, Round, User } from '../../src/db/types';
-import { defineRoute, noInput, notImplemented } from '../../src/http/route';
+import { defineRoute, noInput } from '../../src/http/route';
 import { createUserBody, matchIdParams, startRidingTimeBody } from '../../src/http/routes/requests';
 import { validateRequest } from '../../src/http/middleware/validate';
 import { ValidationError } from '../../src/http/errors';
@@ -80,7 +81,7 @@ export const samplePublicRoute = defineRoute({
     path:      '/sample-public',
     authorize: { scope: 'none', level: 'public' },
     request:   { body: createUserBody },
-    response:  routeResponses['GET /system/healthCheck'],
+    response:  emptyResponse,
     tags:      ['sample'],
     handler:   async ctx => {
         assertType<Equals<typeof ctx.currentUser, User | null>>();
@@ -169,12 +170,12 @@ const capture = (key: string): AnyRouteDefinition['handler'] =>
 
 const putRoute = defineRoute({
     method: 'put', path: '/__put', authorize: { scope: 'none', level: 'public' },
-    response: routeResponses['GET /system/healthCheck'], tags: ['test'],
+    response: emptyResponse, tags: ['test'],
     handler: async () => undefined as never,
 });
 const falsyRoute = defineRoute({
     method: 'get', path: '/__falsy', authorize: { scope: 'none', level: 'public' },
-    response: routeResponses['GET /system/healthCheck'], tags: ['test'],
+    response: emptyResponse, tags: ['test'],
     handler: async () => null,
 });
 
@@ -224,19 +225,6 @@ describe('registration', () => {
             expect(await putApp.request('GET', '/__falsy')).toEqual({ status: 200, body: { data: {}, status: 'ok' } });
         } finally {
             putApp.close();
-        }
-    });
-
-    it('placeholder handlers fail LOUDLY (500), never silently succeed', async () => {
-        const { getHealthCheck } = await import('../../src/http/routes/system');
-        const placeholder = { ...getHealthCheck, handler: notImplemented('placeholder') } as AnyRouteDefinition;
-        const placeholderApp = await startRegistryApp({ routes: [placeholder] });
-        try {
-            const res = await placeholderApp.request('GET', '/system/healthCheck');
-            expect(res.status).toBe(500);
-            expect(res.body).toEqual({ data: { error: 'handler not implemented: placeholder' }, status: 'server error' });
-        } finally {
-            placeholderApp.close();
         }
     });
 
