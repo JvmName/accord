@@ -97,6 +97,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      packages: read
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       TARGET: ${{ vars.VPS_USER || 'deploy' }}@${{ vars.VPS_HOST }}
@@ -125,8 +126,9 @@ jobs:
 
       - name: Wait until the server is healthy
         run: |
+          # The image checks health every 30 s, so allow for three checks.
           ssh -i ~/.ssh/id_deploy "$TARGET" '
-            for i in $(seq 1 30); do
+            for i in $(seq 1 60); do
               [ "$(docker inspect --format "{{.State.Health.Status}}" accord-api)" = healthy ] && exit 0
               sleep 2
             done
