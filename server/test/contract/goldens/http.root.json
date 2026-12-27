@@ -12,7 +12,7 @@
     "status": 200,
     "content_type": "application/json; charset=utf-8",
     "body": {
-      "data": "Hello World v1.0.0-rc08",
+      "data": "Hello World v2.0.0",
       "status": "ok"
     }
   }

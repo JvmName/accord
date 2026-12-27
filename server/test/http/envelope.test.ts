@@ -96,7 +96,7 @@ function stubFromGolden(name: string, routeKey: string, handler: AnyRouteDefinit
 }
 
 stubFromGolden('http.healthCheck', 'GET /system/healthCheck', (async () => ({ worker: 'connected' })) as AnyRouteDefinition['handler']);
-stubFromGolden('http.root', 'GET /', (async () => 'Hello World v1.0.0-rc08') as AnyRouteDefinition['handler']);
+stubFromGolden('http.root', 'GET /', (async () => 'Hello World v2.0.0') as AnyRouteDefinition['handler']);
 stubFromGolden('http.rounds.pause.noActiveRound.422', 'POST /match/:matchId/rounds/pause',
     (async (ctx: any) => ctx.renderErrors({ matchId: ['No active round to pause'] }, 422)) as AnyRouteDefinition['handler']);
 stubFromGolden('http.rounds.result.windowClosed.422', 'PATCH /match/:matchId/rounds/result',
