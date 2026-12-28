@@ -158,22 +158,47 @@ jobs:
           name: wasm-dist
           path: wasm-dist
 
+      # Re-run with "Enable debug logging" for a full ssh trace.
       - name: Set up ssh
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER || 'deploy' }}
+          LOG_LEVEL: ${{ runner.debug == '1' && 'DEBUG3' || 'VERBOSE' }}
         run: |
           install -m 700 -d ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          # A key pasted into the browser can carry CRLF line endings.
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          echo "${{ vars.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/id_deploy > ~/.ssh/id_deploy.pub; then
+            echo "::error::DEPLOY_SSH_KEY is not a usable private key: it has a passphrase, is the wrong file, or lost its line breaks."
+            echo "first line: $(head -n 1 ~/.ssh/id_deploy | cut -c 1-40)"
+            echo "lines: $(wc -l < ~/.ssh/id_deploy), bytes: $(wc -c < ~/.ssh/id_deploy)"
+            exit 1
+          fi
+          echo "Deploy key: $(cat ~/.ssh/id_deploy.pub)"
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            BatchMode yes
+            LogLevel $LOG_LEVEL
+          EOF
+
+      - name: Check the connection
+        run: ssh vps 'echo "connected as $(whoami)"'
 
       # Copy into a new release directory, then point `current` at it, so the site never serves a half-copied release.
       - name: Deploy to the VPS
         env:
-          TARGET: ${{ vars.VPS_USER || 'deploy' }}@${{ vars.VPS_HOST }}
           RELEASE: ${{ github.sha }}
         run: |
-          SSH="ssh -i $HOME/.ssh/id_deploy"
-          rsync -az --delete -e "$SSH" wasm-dist/ "$TARGET:/srv/web/releases/$RELEASE/"
-          $SSH "$TARGET" "
+          rsync -az --delete wasm-dist/ "vps:/srv/web/releases/$RELEASE/"
+          ssh vps "
             set -e
             ln -sfn /srv/web/releases/$RELEASE /srv/web/current
             cd /srv/web/releases && ls -1t | tail -n +4 | xargs -r rm -rf
