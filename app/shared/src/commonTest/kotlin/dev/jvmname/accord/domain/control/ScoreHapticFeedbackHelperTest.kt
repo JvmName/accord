@@ -5,7 +5,7 @@ import dev.jvmname.accord.domain.control.score.Score
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,8 +15,8 @@ class ScoreHapticFeedbackHelperTest {
     private fun makeHelper(
         buttonFlow: MutableSharedFlow<ButtonEvent>,
         scoreFlow: MutableStateFlow<Score>,
-        testScope: kotlinx.coroutines.test.TestScope,
-    ) = ScoreHapticFeedbackHelper(buttonFlow, scoreFlow, testScope)
+        scope: kotlinx.coroutines.CoroutineScope,
+    ) = ScoreHapticFeedbackHelper(buttonFlow, scoreFlow, scope)
 
     private fun emptyScore() = Score(0, 0, null, null, null)
 
@@ -28,13 +28,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `Press emits exactly 1 HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         buttonFlow.emit(ButtonEvent.Press(Competitor.Orange))
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, collected.size)
         job.cancel()
@@ -44,13 +45,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `Release emits exactly 1 HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         buttonFlow.emit(ButtonEvent.Release(Competitor.Orange))
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, collected.size)
         job.cancel()
@@ -60,13 +62,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `Holding emits exactly 1 HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         buttonFlow.emit(ButtonEvent.Holding(Competitor.Orange))
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, collected.size)
         job.cancel()
@@ -76,13 +79,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `SteadyState with null error emits 0 HapticEvents`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         buttonFlow.emit(ButtonEvent.SteadyState(null))
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(0, collected.size)
         job.cancel()
@@ -96,13 +100,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `techFallWin transitioning from null to RED emits exactly 1 HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         scoreFlow.value = emptyScore().copy(techFallWin = Competitor.Orange)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, collected.size)
         job.cancel()
@@ -112,19 +117,20 @@ class ScoreHapticFeedbackHelperTest {
     fun `techFallWin emitting same value again does not add another HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         // First transition: null → RED
         scoreFlow.value = emptyScore().copy(techFallWin = Competitor.Orange)
-        advanceUntilIdle()
+        runCurrent()
         val countAfterFirst = collected.size
 
         // Emit same value again — StateFlow deduplicates, so no new emission
         scoreFlow.value = emptyScore().copy(techFallWin = Competitor.Orange)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(countAfterFirst, collected.size)
         job.cancel()
@@ -134,13 +140,14 @@ class ScoreHapticFeedbackHelperTest {
     fun `redPoints incrementing from 0 to 1 emits exactly 1 HapticEvent`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         scoreFlow.value = emptyScore().copy(redPoints = 1)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(1, collected.size)
         job.cancel()
@@ -154,14 +161,15 @@ class ScoreHapticFeedbackHelperTest {
     fun `Press AND techFallWin transition together emit exactly 2 HapticEvents`() = runTest {
         val buttonFlow = MutableSharedFlow<ButtonEvent>()
         val scoreFlow = MutableStateFlow(emptyScore())
-        val helper = makeHelper(buttonFlow, scoreFlow, this)
+        val helper = makeHelper(buttonFlow, scoreFlow, backgroundScope)
 
         val collected = mutableListOf<HapticEvent>()
-        val job = launch { helper.hapticEvents.collect { collected.add(it) } }
+        val job = backgroundScope.launch { helper.hapticEvents.collect { collected.add(it) } }
+        runCurrent()
 
         buttonFlow.emit(ButtonEvent.Press(Competitor.Orange))
         scoreFlow.value = emptyScore().copy(techFallWin = Competitor.Orange)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(2, collected.size)
         job.cancel()

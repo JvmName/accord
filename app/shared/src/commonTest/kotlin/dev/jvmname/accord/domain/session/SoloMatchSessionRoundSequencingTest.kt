@@ -7,7 +7,7 @@ import dev.jvmname.accord.domain.control.ScoreHapticFeedbackHelper
 import dev.jvmname.accord.domain.control.rounds.MatchConfig
 import dev.jvmname.accord.domain.control.rounds.RoundEvent
 import dev.jvmname.accord.domain.control.rounds.RoundInfo
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,7 +29,7 @@ class SoloMatchSessionRoundSequencingTest {
         val fakeAudioFactory = RoundAudioFeedbackHelper.Factory { roundEvent ->
             RoundAudioFeedbackHelper(roundEvent, testScope)
         }
-        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, fakeFactory, fakeAudioFactory)
+        return SoloMatchSession(tracker, timer, testScope, MatchConfig.RdojoKombat, soloTestMatch(), FakeMatchManager(), fakeFactory, fakeAudioFactory)
     }
 
     @Test
@@ -48,7 +48,7 @@ class SoloMatchSessionRoundSequencingTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         val event = session.roundEvent.value
         assertNotNull(event)
@@ -64,9 +64,9 @@ class SoloMatchSessionRoundSequencingTest {
         val session = createSession(tracker, timer, backgroundScope)
 
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
     }
@@ -79,10 +79,10 @@ class SoloMatchSessionRoundSequencingTest {
 
         // Start round 1
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         // Call startRound again: nextRound() advances overallIndex to 1 (Break), then STARTED
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
 
         val event = session.roundEvent.value
         assertNotNull(event)
@@ -100,65 +100,65 @@ class SoloMatchSessionRoundSequencingTest {
 
         // Round 1 STARTED
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.STARTED, session.roundEvent.value?.state)
         assertEquals(1, session.roundEvent.value?.roundNumber)
         assertIs<RoundInfo.Round>(session.roundEvent.value?.round)
 
         // Round 1 ENDED
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
 
         // Break 1 STARTED (startRound calls nextRound first, overallIndex→1=Break)
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertIs<RoundInfo.Break>(session.roundEvent.value?.round)
         assertEquals(RoundEvent.RoundState.STARTED, session.roundEvent.value?.state)
 
         // Break 1 ENDED
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
 
         // Round 2 STARTED (startRound calls nextRound, overallIndex→2=Round, roundNumber→2)
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.STARTED, session.roundEvent.value?.state)
         assertEquals(2, session.roundEvent.value?.roundNumber)
         assertIs<RoundInfo.Round>(session.roundEvent.value?.round)
 
         // Round 2 ENDED
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
 
         // Break 2 STARTED
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertIs<RoundInfo.Break>(session.roundEvent.value?.round)
         assertEquals(RoundEvent.RoundState.STARTED, session.roundEvent.value?.state)
 
         // Break 2 ENDED
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
 
         // Round 3 STARTED
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.STARTED, session.roundEvent.value?.state)
         assertEquals(3, session.roundEvent.value?.roundNumber)
         assertIs<RoundInfo.Round>(session.roundEvent.value?.round)
 
         // Round 3 ENDED
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.ENDED, session.roundEvent.value?.state)
 
         // Calling startRound when overallIndex exceeds config size → MATCH_ENDED
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(RoundEvent.RoundState.MATCH_ENDED, session.roundEvent.value?.state)
     }
 
@@ -170,25 +170,25 @@ class SoloMatchSessionRoundSequencingTest {
 
         // Round 1: accumulate some RED points
         session.startRound()
-        advanceUntilIdle()
+        runCurrent()
         repeat(6) { tracker.emit(ButtonEvent.Holding(Competitor.Orange)) }
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(2, session.score.value.redPoints)
 
         // End round 1 then go to Break
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         session.startRound() // starts Break 1
-        advanceUntilIdle()
+        runCurrent()
 
         // Points persist during the break (score only resets on Break ENDED → Round STARTED)
         assertEquals(2, session.score.value.redPoints)
 
         // End break and start Round 2 → score should reset
         session.endRound()
-        advanceUntilIdle()
+        runCurrent()
         session.startRound() // starts Round 2 (previous was Break ENDED)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(0, session.score.value.redPoints)
         assertEquals(0, session.score.value.bluePoints)
