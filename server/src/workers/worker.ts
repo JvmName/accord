@@ -84,7 +84,7 @@ export abstract class Worker {
 
     async notifyServer<E extends SocketEvent>(event: E, msg: SocketPayload<E>): Promise<void> {
         assertSocketPayload(event, msg);
-        present(this.#ioClient, 'a connected socket').emit(event, msg);
+        present(this.#ioClient, 'a connected socket').emit(event as string, msg);
     }
 
     close(): void {
