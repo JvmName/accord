@@ -115,7 +115,7 @@ kotlin {
         wasmJsMain {
 //            dependsOn(commonMain.get())
             dependencies {
-                implementation(npm("socket.io-client", "4.8.3"))
+                implementation(npm("socket.io-client", "4.8.4"))
             }
 
         }
