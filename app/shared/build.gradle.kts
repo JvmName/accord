@@ -4,7 +4,6 @@
     ExperimentalWasmDsl::class
 )
 
-import com.google.devtools.ksp.gradle.KspAATask
 import dev.zacsweers.metro.gradle.DelicateMetroGradleApi
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -20,7 +19,6 @@ plugins {
     alias(libs.plugins.kotlinParcelize)
     alias(libs.plugins.metro)
     alias(libs.plugins.poko)
-    alias(libs.plugins.ksp)
     alias(libs.plugins.serialization)
     alias(libs.plugins.buildconfig)
 }
@@ -52,7 +50,6 @@ kotlin {
 
     sourceSets {
         commonMain {
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
             dependencies {
                 implementation(libs.runtime)
                 implementation(libs.foundation)
@@ -68,7 +65,6 @@ kotlin {
                 implementation(libs.circuit.overlay)
                 implementation(libs.circuitx.overlays)
                 implementation(libs.circuitx.gestureNav)
-                implementation(libs.circuit.annotations)
 
                 implementation(libs.ktor.core)
                 implementation(libs.ktor.negotiation)
@@ -203,29 +199,15 @@ compose {
     }
 }
 
-ksp {
-    arg("circuit.codegen.mode", "metro")
-}
-
 metro {
     contributesAsInject = true
-    enableCircuitCodegen = false
+    enableCircuitCodegen = true
     compilerOptions {
 //        enable("enable-full-binding-graph-validation")
     }
 
 }
 
-
-dependencies {
-    add("kspCommonMainMetadata", libs.circuit.codegen)
-}
-
-tasks.withType<KspAATask>().configureEach {
-    if (name != "kspCommonMainKotlinMetadata") {
-        dependsOn("kspCommonMainKotlinMetadata")
-    }
-}
 
 val isRelease = providers.gradleProperty("release").isPresent
 // `-Paccord.baseUrl=https://host` (or `ACCORD_BASE_URL`) points any build at another server.

@@ -277,7 +277,7 @@ WebSocket authentication uses `socket.handshake.auth.apiToken`.
    - `<ScreenName>Screen.kt` - Screen data class (route)
    - `<ScreenName>Presenter.kt` - Business logic with `@CircuitInject` annotation
    - `<ScreenName>Content.kt` - Composable UI with `@CircuitInject` annotation
-3. KSP will auto-generate factory classes
+3. Metro's Circuit codegen generates the factory classes at compile time
 4. Add screen to navigation stack in presenter
 
 ### Adding a New API Endpoint (Server)
