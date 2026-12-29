@@ -2,6 +2,7 @@ package dev.jvmname.accord.network
 
 import dev.jvmname.accord.prefs.Prefs
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -21,8 +22,9 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.appendIfNameAbsent
 import kotlinx.serialization.json.Json
 
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface HttpModule {
+object HttpModule {
     @[Provides SingleIn(AppScope::class)]
     fun httpClient(baseUrl: BaseUrl, json: Json, prefs: Prefs): HttpClient {
         return HttpClient(createHttpEngine()) {

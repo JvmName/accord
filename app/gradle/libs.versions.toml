@@ -1,25 +1,25 @@
 [versions]
-agp = "9.2.0"
-android-compileSdk = "36"
+agp = "9.5.3"
+android-compileSdk = "37"
+android-compileSdkMinor = "2"
 android-minSdk = "24"
 android-targetSdk = "36"
-androidx-activity = "1.13.0"
-circuit = "0.33.1"
-composeHotReload = "1.1.0-rc01"
-composeMultiplatform = "1.10.3"
-coroutines = "1.10.2"
-datastore = "1.3.0-alpha08"
-kermit = "2.1.0"
-kotlin = "2.3.20"
-ksp = "2.3.6"
+androidx-activity = "1.13.1"
+circuit = "0.40.0"
+composeHotReload = "1.3.0"
+composeMultiplatform = "1.13.0"
+coroutines = "1.11.0"
+datastore = "1.3.0"
+kermit = "2.2.1"
+kotlin = "2.5.0"
 kotlinResult = "2.3.1"
-ktor = "3.4.2"
-material3 = "1.10.0-alpha05"
+ktor = "3.6.3"
+material3 = "1.13.0"
 materialIconsExtended = "1.7.3"
-serialization = "1.11.0"
-multihaptic = "0.3.1"
+serialization = "1.13.0"
+multihaptic = "0.4.0"
 socketio = "2.1.2"
-sound = "0.2.6-beta02"
+sound = "0.2.6"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -31,8 +31,6 @@ compose-ui-util = { module = "org.jetbrains.compose.ui:ui-util", version.ref = "
 
 circuit-foundation = { module = "com.slack.circuit:circuit-foundation", version.ref = "circuit" }
 circuit-overlay = { module = "com.slack.circuit:circuit-overlay", version.ref = "circuit" }
-circuit-annotations = { module = "com.slack.circuit:circuit-codegen-annotations", version.ref = "circuit" }
-circuit-codegen = { module = "com.slack.circuit:circuit-codegen", version.ref = "circuit" }
 circuitx-overlays = { module = "com.slack.circuit:circuitx-overlays", version.ref = "circuit" }
 circuitx-gestureNav = { module = "com.slack.circuit:circuitx-gesture-navigation", version.ref = "circuit" }
 circuitx-android = { module = "com.slack.circuit:circuitx-android", version.ref = "circuit" }
@@ -74,7 +72,6 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 kotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
-metro = "dev.zacsweers.metro:1.0.0-RC3"
-poko = "dev.drewhamilton.poko:0.22.0"
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-buildconfig = "com.github.gmazzo.buildconfig:6.0.9"
+metro = "dev.zacsweers.metro:1.6.1"
+poko = "dev.drewhamilton.poko:0.23.2"
+buildconfig = "com.github.gmazzo.buildconfig:6.1.2"
