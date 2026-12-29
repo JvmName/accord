@@ -23,7 +23,6 @@ fun App(circuit: Circuit, onRootPop: () -> Unit) {
     Logger.i { "We're up!" }
     AccordTheme {
         CircuitCompositionLocals(circuit) {
-            // Inside CircuitCompositionLocals: the back stack reads the CircuitSaver from it.
             val backstack = rememberSaveableBackStack(root = MainScreen())
             val navigator = platformNavigator(backstack, onRootPop)
             ContentWithOverlays {
