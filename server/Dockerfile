@@ -1,4 +1,4 @@
-FROM oven/bun:1.4
+FROM oven/bun:1.5
 
 WORKDIR /app
 ENV NODE_ENV=production \

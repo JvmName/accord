@@ -227,7 +227,7 @@ Config lives in `server/bunfig.toml`: it preloads `test/setup.ts` and excludes `
 
 `test/setup.ts` supplies one thing the runner doesn't: a `toHaveBeenCalledBefore` matcher (`bun:test` doesn't ship it).
 
-Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedIndexedAccess`, unused locals and parameters are errors) and `tsconfig.test.json` (the same, with `noImplicitAny`, unused checks and `noUncheckedIndexedAccess` off for tests). `bun run typecheck` runs both. TypeScript is pinned to 5.9.3: an unpinned `bun add -d typescript` resolves to 7.x, which removes `moduleResolution: "node"`.
+Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedIndexedAccess`, unused locals and parameters are errors) and `tsconfig.test.json` (the same, with `noImplicitAny`, unused checks and `noUncheckedIndexedAccess` off for tests). `bun run typecheck` runs both.
 
 **Writing tests under bun — the non-obvious parts:**
 - `mock.module()` **does not hoist** like `jest.mock()`. It must appear above the `require()` of the module under test, or the real implementation is used and the test passes while asserting nothing. That is why the tests that mock use `require()` after the mock instead of `import`.
