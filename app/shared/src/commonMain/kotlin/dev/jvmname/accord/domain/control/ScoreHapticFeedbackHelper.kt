@@ -23,6 +23,11 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 import top.ltfan.multihaptic.DelayType
 import top.ltfan.multihaptic.HapticEffect
+import top.ltfan.multihaptic.click
+import top.ltfan.multihaptic.quickFall
+import top.ltfan.multihaptic.slowRise
+import top.ltfan.multihaptic.spin
+import top.ltfan.multihaptic.thud
 import kotlin.time.Duration.Companion.milliseconds
 
 @AssistedInject

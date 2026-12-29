@@ -9,7 +9,6 @@ import dev.zacsweers.metro.gradle.DelicateMetroGradleApi
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompile
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
@@ -30,7 +29,11 @@ kotlin {
     jvmToolchain(21)
     android {
         namespace = "dev.jvmname.accord.lib"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources {
             enable = true
@@ -115,7 +118,7 @@ kotlin {
         wasmJsMain {
 //            dependsOn(commonMain.get())
             dependencies {
-                implementation(npm("socket.io-client", "4.8.4"))
+                npm("socket.io-client", "4.8.4")
             }
 
         }
@@ -178,12 +181,6 @@ tasks.withType<JavaCompile>().configureEach {
     // Only configure kotlin/jvm tasks with this
     if (name.startsWith("compileJvm")) {
         options.release.set(21)
-    }
-}
-
-tasks.withType<KotlinJsCompile>().configureEach{
-    compilerOptions {
-        target = "2015"
     }
 }
 

@@ -29,9 +29,7 @@ fun TrampolineMatchGraphContent(
                 navigator = innerNavigator,
                 backStack = innerBackstack,
                 modifier = modifier,
-                decoratorFactory = remember(innerNavigator) {
-                    GestureNavigationDecorationFactory(onBackInvoked = innerNavigator::pop)
-                }
+                decoratorFactory = remember { GestureNavigationDecorationFactory() }
             )
         }
     }

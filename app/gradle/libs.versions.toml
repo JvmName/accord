@@ -1,23 +1,24 @@
 [versions]
 agp = "9.5.3"
 android-compileSdk = "37"
+android-compileSdkMinor = "2"
 android-minSdk = "24"
 android-targetSdk = "36"
 androidx-activity = "1.13.1"
-circuit = "0.33.1"
+circuit = "0.40.0"
 composeHotReload = "1.3.0"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 coroutines = "1.11.0"
 datastore = "1.3.0"
 kermit = "2.2.1"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 ksp = "2.3.16"
 kotlinResult = "2.3.1"
 ktor = "3.6.3"
-material3 = "1.12.0-alpha03"
+material3 = "1.13.0"
 materialIconsExtended = "1.7.3"
 serialization = "1.13.0"
-multihaptic = "0.3.2"
+multihaptic = "0.4.0"
 socketio = "2.1.2"
 sound = "0.2.6"
 
@@ -74,7 +75,7 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 kotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
-metro = "dev.zacsweers.metro:1.0.0-RC3"
-poko = "dev.drewhamilton.poko:0.23.1"
+metro = "dev.zacsweers.metro:1.6.1"
+poko = "dev.drewhamilton.poko:0.23.2"
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 buildconfig = "com.github.gmazzo.buildconfig:6.1.2"
