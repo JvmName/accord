@@ -64,7 +64,7 @@ class CreateMatMatchPresenter(
                             blueName = event.blueName,
                         )
                             .onEither(
-                                success = { (mat, match) ->
+                                success = { [mat, match] ->
                                     log.i { "mat+match created, navigating to ShowCodes" }
                                     navigator.goTo(
                                         ShowCodesScreen(

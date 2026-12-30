@@ -63,7 +63,7 @@ class ScoreHapticFeedbackHelper(
             }
 
         val scoreHapticTriggers: Flow<HapticTrigger> = score
-            .runningFold(score.value to null as HapticTrigger?) { (prev, _), current ->
+            .runningFold(score.value to null as HapticTrigger?) { [prev, _], current ->
                 current to when {
                     // Check for technical superiority first (higher priority)
                     prev.techFallWin == null && current.techFallWin != null -> HapticTrigger.TechFallWin
@@ -74,7 +74,7 @@ class ScoreHapticFeedbackHelper(
                 }
             }
             .drop(1) // Skip initial emission (same score, null trigger)
-            .mapNotNull { (_, trigger) -> trigger }
+            .mapNotNull { [_, trigger] -> trigger }
 
         scope.launch {
             merge(buttonHapticTriggers, scoreHapticTriggers)

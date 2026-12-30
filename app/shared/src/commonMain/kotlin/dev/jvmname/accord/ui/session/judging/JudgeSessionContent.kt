@@ -306,7 +306,7 @@ fun RoundControlsSheet(modifier: Modifier = Modifier, actions: MatchActions) {
                 )
             }
 
-            for ((action, icon) in actionsList) {
+            for ([action, icon] in actionsList) {
                 AnimatedVisibility(action != null) {
                     //TODO tooltip?
                     FilledTonalIconButton(
