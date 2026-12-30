@@ -2,8 +2,8 @@ package dev.jvmname.accord.ui.trampoline
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.popUntil
 import com.slack.circuit.runtime.presenter.Presenter
@@ -23,7 +23,7 @@ class TrampolineMatchGraphPresenter(
 
     @Composable
     override fun present(): TrampolineMatchGraphState {
-        val matchGraph = remember(screen) {
+        val matchGraph = rememberRetained(screen) {
             matchGraphFactory(screen.match, screen.matchConfig, screen.matchRole)
         }
 

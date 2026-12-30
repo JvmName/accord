@@ -111,7 +111,7 @@ class SoloMatchSession(
                             val currentSessionPoints = (totalSessionTime / PointThreshold).toInt()
                             val newPointsThisTick = currentSessionPoints - previousSessionPoints
 
-                            val (newRedPoints, newBluePoints) = when (event.competitor) {
+                            val [newRedPoints, newBluePoints] = when (event.competitor) {
                                 Competitor.Orange -> (prev.redPoints + newPointsThisTick) to prev.bluePoints
                                 Competitor.Green -> prev.redPoints to (prev.bluePoints + newPointsThisTick)
                             }
@@ -145,10 +145,10 @@ class SoloMatchSession(
         // Auto-reset scores on transition from Break ENDED to Round STARTED
         _roundEvent
             .onEach { latestRoundEvent.exchange(it) }
-            .scan(Pair<RoundEvent?, RoundEvent?>(null, null)) { (_, current), new ->
+            .scan(Pair<RoundEvent?, RoundEvent?>(null, null)) { [_, current], new ->
                 current to new
             }
-            .onEach { (previous, current) ->
+            .onEach { [previous, current] ->
                 if (previous?.round is RoundInfo.Break
                     && current?.state == RoundEvent.RoundState.STARTED
                     && current.round is RoundInfo.Round
@@ -161,11 +161,11 @@ class SoloMatchSession(
         // Auto-end round on tech fall win
         scope.launch {
             _score
-                .runningFold(null as Competitor? to null as Competitor?) { (_, prev), current ->
+                .runningFold(null as Competitor? to null as Competitor?) { [_, prev], current ->
                     prev to current.techFallWin
                 }
                 .drop(1)
-                .collect { (prev, current) ->
+                .collect { [prev, current] ->
                     if (prev == null && current != null) {
                         endRound()
                     }

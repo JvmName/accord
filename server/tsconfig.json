@@ -10,7 +10,7 @@
     // CommonJS is deliberate — do NOT "modernize" to ESM; the server and its
     // tests rely on synchronous `require` (lazy loading, `mock.module`).
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "lib": ["ES2022"],
     "types": ["node", "bun-types"],
 

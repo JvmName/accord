@@ -36,11 +36,11 @@ class RoundAudioFeedbackHelper(
     init {
         scope.launch {
             roundEvent
-                .runningFold(null as RoundEvent? to null as RoundEvent?) { (_, prev), current ->
+                .runningFold(null as RoundEvent? to null as RoundEvent?) { [_, prev], current ->
                     prev to current
                 }
                 .drop(1) // skip initial (null, null) pair
-                .mapNotNull { (prev, current) -> detectTrigger(prev, current) }
+                .mapNotNull { [prev, current] -> detectTrigger(prev, current) }
                 .collect { trigger -> _audioEvents.emit(AudioEvent(Consumable(trigger))) }
         }
     }

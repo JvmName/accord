@@ -21,17 +21,15 @@ import dev.jvmname.accord.ui.theme.AccordTheme
 fun App(circuit: Circuit, onRootPop: () -> Unit) {
     Logger.setLogWriters(platformLogWriter(DefaultFormatter).chunked(4000))
     Logger.i { "We're up!" }
-    val backstack = rememberSaveableBackStack(root = MainScreen())
-    val navigator = platformNavigator(backstack, onRootPop)
     AccordTheme {
         CircuitCompositionLocals(circuit) {
+            val backstack = rememberSaveableBackStack(root = MainScreen())
+            val navigator = platformNavigator(backstack, onRootPop)
             ContentWithOverlays {
                 NavigableCircuitContent(
                     navigator = navigator,
                     backStack = backstack,
-                    decoratorFactory = remember(navigator) {
-                        GestureNavigationDecorationFactory(onBackInvoked = navigator::pop)
-                    }
+                    decoratorFactory = remember { GestureNavigationDecorationFactory() }
                 )
             }
         }

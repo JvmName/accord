@@ -227,7 +227,7 @@ Config lives in `server/bunfig.toml`: it preloads `test/setup.ts` and excludes `
 
 `test/setup.ts` supplies one thing the runner doesn't: a `toHaveBeenCalledBefore` matcher (`bun:test` doesn't ship it).
 
-Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedIndexedAccess`, unused locals and parameters are errors) and `tsconfig.test.json` (the same, with `noImplicitAny`, unused checks and `noUncheckedIndexedAccess` off for tests). `bun run typecheck` runs both. TypeScript is pinned to 5.9.3: an unpinned `bun add -d typescript` resolves to 7.x, which removes `moduleResolution: "node"`.
+Two typecheck configs: `tsconfig.json` (src, lib, bin: `strict`, `noUncheckedIndexedAccess`, unused locals and parameters are errors) and `tsconfig.test.json` (the same, with `noImplicitAny`, unused checks and `noUncheckedIndexedAccess` off for tests). `bun run typecheck` runs both.
 
 **Writing tests under bun — the non-obvious parts:**
 - `mock.module()` **does not hoist** like `jest.mock()`. It must appear above the `require()` of the module under test, or the real implementation is used and the test passes while asserting nothing. That is why the tests that mock use `require()` after the mock instead of `import`.
@@ -277,7 +277,7 @@ WebSocket authentication uses `socket.handshake.auth.apiToken`.
    - `<ScreenName>Screen.kt` - Screen data class (route)
    - `<ScreenName>Presenter.kt` - Business logic with `@CircuitInject` annotation
    - `<ScreenName>Content.kt` - Composable UI with `@CircuitInject` annotation
-3. KSP will auto-generate factory classes
+3. Metro's Circuit codegen generates the factory classes at compile time
 4. Add screen to navigation stack in presenter
 
 ### Adding a New API Endpoint (Server)
@@ -342,13 +342,7 @@ Rules for writing socket.io and other JS interop code in `wasmJsMain`. These are
   This avoids `remove` on first-write (key not yet present), which is when the crash occurs.
 - **Pure-remove callers** (`clearPreBoostVolume`, null-clearing branches in other methods) still use `remove` and will crash if the key was never previously set.
 
-**Known Wasm GC bug — Metro + `@GraphExtension` (as of Apr 2026)**:
-- `wasmJsBrowserDevelopmentRun` fails in both Chrome and Firefox with `wasm validation error: type mismatch` / `call[1] expected type (ref null <ImplType>), found struct.get of type (ref null 11)` where type 11 = `kotlin.Any`.
-- **Root cause**: Metro generates `AccordGraph.Impl` with a `thisGraphInstance` field typed as `kotlin.Any`. In `Impl.<init>`, this field is read via `struct.get` and passed to child graph factory constructors that expect the concrete `Impl` type. The JVM backend emits `checkcast`; Kotlin/Wasm does not emit `ref.cast`, so the Wasm GC validator rejects the binary.
-- **Trigger**: the `@GraphExtension` child graph (`MatchGraph`) is what causes Metro to generate `thisGraphInstance`. Removing the child graph would fix it, but that's not viable.
-- **This is NOT**: a Compose/Skiko issue, a socket.io issue, or fixable by restructuring `@Provides` methods or `@ContributesTo` modules. All such changes shift the byte offset but do not resolve the error.
-- **Bug report**: `.ai/plans/metro-wasm-bug-report.md` — file against Metro and Kotlin/Wasm.
-- **Diagnosing Wasm type mismatches**: parse the name section of the `.wasm` binary with Node.js to map type indices to Kotlin class names (see conversation history for the script).
+**Wasm GC bug with Metro + `@GraphExtension` (fixed)**: with Metro 1.0.0-RC3 the development web build failed Wasm validation (`type mismatch`). With Metro 1.6.1 and Kotlin 2.5.0 it loads and runs the `MatchGraph` child graph.
 
 ## Build Queue
 For expensive operations, ALWAYS use the `run_task` MCP tool instead of Bash.
