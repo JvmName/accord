@@ -9,6 +9,7 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import dev.jvmname.accord.di.MatchRole
 import dev.jvmname.accord.domain.MatManager
+import dev.jvmname.accord.domain.codes.EmojiMatCodeUseCase
 import dev.jvmname.accord.domain.control.rounds.MatchConfig
 import dev.jvmname.accord.network.adminCode
 import dev.jvmname.accord.network.viewerCode
@@ -27,6 +28,7 @@ class ShowCodesPresenter(
     @Assisted private val screen: ShowCodesScreen,
     @Assisted private val navigator: Navigator,
     private val matManager: MatManager,
+    private val emojiCodeConverter: EmojiMatCodeUseCase,
 ) : Presenter<ShowCodesState> {
 
     @Composable
@@ -40,8 +42,8 @@ class ShowCodesPresenter(
         }
 
         return ShowCodesState(
-            adminCode = screen.mat.adminCode.code,
-            viewerCode = screen.mat.viewerCode.code,
+            adminCode = emojiCodeConverter.toEmoji(screen.mat.adminCode),
+            viewerCode = emojiCodeConverter.toEmoji(screen.mat.viewerCode),
             joinedJudges = joinedJudges,
             totalJudges = screen.mat.judgeCount ?: 0,
             embedded = screen.embedded
