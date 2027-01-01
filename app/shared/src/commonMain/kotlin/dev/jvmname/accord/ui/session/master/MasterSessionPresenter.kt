@@ -39,6 +39,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -112,7 +113,9 @@ class MasterSessionPresenter(
         val isPaused = roundState == RoundEvent.RoundState.PAUSED
 
         val eventSink: (MasterSessionEvent) -> Unit = remember {
-            { event ->
+            // EndMatch and Back both leave the session; a second tap while one is in flight is dropped.
+            var exitJob: Job? = null
+            val sink: (MasterSessionEvent) -> Unit = { event ->
                 log.i { "event: $event" }
                 when (event) {
                     MasterSessionEvent.DismissEndRoundDialog -> showEndRoundDialog = false
@@ -158,7 +161,7 @@ class MasterSessionPresenter(
                     MasterSessionEvent.ShowEndMatchDialog -> showEndMatchDialog = true
                     MasterSessionEvent.DismissEndMatchDialog -> showEndMatchDialog = false
 
-                    MasterSessionEvent.EndMatch -> scope.launch {
+                    MasterSessionEvent.EndMatch -> if (exitJob?.isActive != true) exitJob = scope.launch {
                         showEndMatchDialog = false
                         log.i { "ending match" }
                         session.endMatch()
@@ -188,7 +191,7 @@ class MasterSessionPresenter(
                     MasterSessionEvent.DismissScores -> showScoresOverlay = false
 
                     MasterSessionEvent.ReturnToMain -> exitSignal.requestExitToMain()
-                    MasterSessionEvent.Back -> scope.launch {
+                    MasterSessionEvent.Back -> if (exitJob?.isActive != true) exitJob = scope.launch {
                         mat?.let {
                             matManager.leaveMat(it.adminCode.code)
                         }
@@ -196,6 +199,7 @@ class MasterSessionPresenter(
                     }
                 }
             }
+            sink
         }
 
         val currentRound = roundEvent?.round as? RoundInfo.Round

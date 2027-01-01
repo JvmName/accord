@@ -8,18 +8,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import co.touchlab.kermit.Logger
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import dev.jvmname.accord.domain.MatManager
 import dev.jvmname.accord.network.message
 import dev.jvmname.accord.prefs.Prefs
 import dev.jvmname.accord.ui.onEither
+import dev.jvmname.accord.ui.rememberRetainedCoroutineScope
 import dev.jvmname.accord.ui.showcodes.ShowCodesScreen
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @AssistedInject
@@ -27,7 +28,6 @@ class NewMatchPresenter(
     @Assisted private val navigator: Navigator,
     private val matManager: MatManager,
     private val prefs: Prefs,
-    private val scope: CoroutineScope,
 ) : Presenter<NewMatchState> {
 
     private val log = Logger.withTag("UI/NewMatch")
@@ -35,8 +35,10 @@ class NewMatchPresenter(
     @Composable
     override fun present(): NewMatchState {
         val mat by remember { prefs.observeMatInfo() }.collectAsState(null)
-        var loading by remember { mutableStateOf(false) }
-        var error by remember { mutableStateOf<String?>(null) }
+        // Retained with the scope, so a request in flight across a rotation still drives the UI.
+        val scope = rememberRetainedCoroutineScope()
+        var loading by rememberRetained { mutableStateOf(false) }
+        var error by rememberRetained { mutableStateOf<String?>(null) }
 
         return NewMatchState(
             matName = mat?.name ?: "",

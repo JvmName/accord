@@ -3,12 +3,12 @@ package dev.jvmname.accord.ui.join
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastFirstOrNull
 import co.touchlab.kermit.Logger
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import dev.jvmname.accord.di.MatchRole
@@ -17,6 +17,7 @@ import dev.jvmname.accord.domain.control.rounds.MatchConfig
 import dev.jvmname.accord.network.Role
 import dev.jvmname.accord.network.message
 import dev.jvmname.accord.ui.onEither
+import dev.jvmname.accord.ui.rememberRetainedCoroutineScope
 import dev.jvmname.accord.ui.session.judging.JudgeSessionScreen
 import dev.jvmname.accord.ui.session.viewer.ViewerScreen
 import dev.jvmname.accord.ui.trampoline.TrampolineMatchGraphScreen
@@ -24,7 +25,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.jvm.JvmStatic
 
@@ -33,7 +33,6 @@ class JoinMatPresenter(
     @Assisted private val screen: JoinMatScreen,
     @Assisted private val navigator: Navigator,
     private val matManager: MatManager,
-    private val scope: CoroutineScope,
 ) : Presenter<JoinMatState> {
     private companion object{
         @JvmStatic
@@ -43,8 +42,10 @@ class JoinMatPresenter(
 
     @Composable
     override fun present(): JoinMatState {
-        var loading by remember { mutableStateOf(false) }
-        var error by remember { mutableStateOf<String?>(null) }
+        // Retained with the scope, so a request in flight across a rotation still drives the UI.
+        val scope = rememberRetainedCoroutineScope()
+        var loading by rememberRetained { mutableStateOf(false) }
+        var error by rememberRetained { mutableStateOf<String?>(null) }
 
         return JoinMatState(loading = loading, error = error) {
             when (it) {
