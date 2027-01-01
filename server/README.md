@@ -73,6 +73,17 @@ All endpoints require an API token in the `x-api-token` header, except `POST /us
 }
 ```
 
+### Remove a Judge from a Mat
+`DELETE /mat/:matCode/judges/:userId`
+
+Mat creator only; any of the mat's codes names the mat. The judge is removed as if they had left: their open vote in the current round ends, and they leave the match in progress and the mat. Answers 401 for anyone but the creator, and 404 `{ "errors": { "userId": ["not a judge of this mat"] } }` when the user is not a judge of the mat.
+##### response
+```
+{
+  "judges": [USER_PAYLOAD]
+}
+```
+
 ### List Viewers
 `GET /mat/:matCode/viewers`
 ##### response

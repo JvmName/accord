@@ -23,7 +23,7 @@ import type { Mat, MatCode, Match, User } from '../db/types';
 import * as MatCodes from '../domain/matCode';
 
 /** Actions a mat scope accepts. */
-export type MatAction = 'assign' | 'create a match' | 'create' | 'be assigned judge' | 'view';
+export type MatAction = 'assign' | 'create a match' | 'create' | 'be assigned judge' | 'manage' | 'view';
 
 /** Actions a match scope accepts: the four match levels. */
 export type MatchAction = 'judge' | 'manage' | 'pause' | 'view';
@@ -77,18 +77,30 @@ async function simpleScopePermission(subject: Subject, _action: string, scope: s
 /**
  * Mat permissions. The `matClass` kind (creating a mat) has no id, so it is
  * passed as `{ id: undefined }`.
+ *
+ * `manage`: STRICT `===` against the mat's `creator_id`. Judges join with the
+ *   admin code, so holding it does not make the caller the master.
  */
-async function matPermission(subject: Subject, action: string, scope: { id?: string }): Promise<boolean | undefined> {
+async function matPermission(subject: Subject, action: string, scope: { id?: string; creator_id?: string }): Promise<boolean | undefined> {
     switch (action) {
         case 'assign':
-        case 'create a match':
             if (!subject.matCode)                   return false;
             if (subject.matCode.mat_id != scope.id) return false;
             return MatCodes.isAdminCode(subject.matCode);
+        case 'create a match':
+            // Judges hold the admin code too, and a finished mat's code can be
+            // reissued to a new mat, so the code alone is not enough.
+            if (!subject.matCode || !subject.user)  return false;
+            if (subject.matCode.mat_id != scope.id) return false;
+            if (!MatCodes.isAdminCode(subject.matCode)) return false;
+            return subject.user.id === scope.creator_id;
         case 'create':
             return Boolean(subject.user);
         case 'be assigned judge':
             return true;
+        case 'manage':
+            if (!subject.user || !scope.creator_id) return false;
+            return subject.user.id === scope.creator_id;
         case 'view':
             return true;
     }

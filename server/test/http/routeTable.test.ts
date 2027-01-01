@@ -42,6 +42,7 @@ const EXPECTED_AUTHORIZATION: Record<string, { authorize: AuthorizeSpec }> = {
     'POST /mat/:matCode/join':             { authorize: { scope: 'matCode', level: 'public' } },
     'DELETE /mat/:matCode/join':           { authorize: { scope: 'matCode', level: 'view' } },
     'GET /mat/:matCode/judges':            { authorize: { scope: 'matCode', level: 'view' } },
+    'DELETE /mat/:matCode/judges/:userId': { authorize: { scope: 'matCode', level: 'manage' } },
     'GET /mat/:matCode/viewers':           { authorize: { scope: 'matCode', level: 'view' } },
     'POST /mat/:matCode/matches':          { authorize: { scope: 'matCode', level: 'create a match' } },
     'GET /match/:matchId':                 { authorize: { scope: 'match', level: 'view' } },
@@ -59,9 +60,9 @@ const EXPECTED_AUTHORIZATION: Record<string, { authorize: AuthorizeSpec }> = {
 describe('route registry: route table', () => {
     const declared = routes.map(key).sort();
 
-    it('declares exactly the baseline (23 routes, `{param}` form)', () => {
+    it('declares exactly the baseline (24 routes, `{param}` form)', () => {
         expect(routes.map(r => `${r.method.toUpperCase()} ${toOpenApiPath(r.path)}`).sort()).toEqual(artifactLines());
-        expect(routes).toHaveLength(23);
+        expect(routes).toHaveLength(24);
     });
 
     it('declares the docs routes, and only those, as development-only', () => {

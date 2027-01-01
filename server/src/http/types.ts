@@ -42,7 +42,7 @@ export type AuthorizeSpec =
     | { readonly scope: 'none'; readonly level: 'public' }
     | { readonly scope: 'newMat'; readonly level: 'create' }
     | { readonly scope: 'mat'; readonly level: 'view' }
-    | { readonly scope: 'matCode'; readonly level: 'public' | 'view' | 'create a match' }
+    | { readonly scope: 'matCode'; readonly level: 'public' | 'view' | 'create a match' | 'manage' }
     | { readonly scope: 'match'; readonly level: 'view' | 'manage' | 'pause' }
     | { readonly scope: 'match'; readonly level: 'judge'; readonly round: 'open' };
 
@@ -57,6 +57,8 @@ export type StateFor<A extends AuthorizeSpec> =
         // `currentMatCode` is null when the path carries a mat id, not a code.
         ? { currentUser: User; currentMat: Mat; currentMatCode: MatCode | null } :
     A extends { scope: 'matCode'; level: 'create a match' }
+        ? { currentUser: User; currentMat: Mat; currentMatCode: MatCode } :
+    A extends { scope: 'matCode'; level: 'manage' }
         ? { currentUser: User; currentMat: Mat; currentMatCode: MatCode } :
     A extends { scope: 'match'; level: 'judge' }
         ? { currentUser: User; currentMatch: Match; currentRound: Round } :

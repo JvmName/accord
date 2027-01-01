@@ -29,7 +29,7 @@ import type { Rendered } from '../envelope';
 import type { Subject } from '../permissions';
 import { defineRoute } from '../route';
 import type { ContextHelpers } from '../types';
-import { joinMatBody, matCodeParams } from './requests';
+import { joinMatBody, matCodeParams, matJudgeParams } from './requests';
 
 /** The part of a handler context the membership commands use. */
 export type MembershipContext = Pick<ContextHelpers, 'db' | 'authorize' | 'renderErrors'> & {
@@ -89,29 +89,34 @@ export async function addAsViewer(ctx: MembershipContext, user: User): Promise<R
 }
 
 /**
- * Removes `user` from the mat in the role of the code used. A judge leaving
- * while a match is in progress first has their open riding-time vote in the
- * open round ended, then is removed from that match's judges.
+ * Removes a judge from the mat. While a match is in progress, the judge's open
+ * riding-time vote in the open round is ended first, then they are removed
+ * from that match's judges.
  */
+async function removeJudge(db: DbOrTx, mat: Mat, userId: string): Promise<void> {
+    const currentMatch = await matchInProgress(db, mat);
+    if (currentMatch) {
+        const rounds = await findMatchRounds(db, currentMatch.id);
+        const openRound = rounds.find(round => !round.ended_at);
+        if (openRound) {
+            const activeVote = await findOpenVoteForJudge(db, openRound.id, userId);
+            if (activeVote) await endVote(db, activeVote);
+        }
+        await removeMatchJudge(db, currentMatch.id, userId);
+    }
+
+    await removeMatJudge(db, mat.id, userId);
+    logger.info(`Judge removed: user=${userId} mat=${mat.id}`);
+}
+
+/** Removes `user` from the mat in the role of the code used. */
 export async function removeUser(ctx: MembershipContext, user: User, role: string): Promise<void> {
     const mat = ctx.currentMat;
     if (role == MatCodes.ROLES.ADMIN) {
         await ctx.authorize('assign',            { kind: 'mat', mat } as const);
         await ctx.authorize('be assigned judge', { kind: 'mat', mat } as const);
 
-        const currentMatch = await matchInProgress(ctx.db, mat);
-        if (currentMatch) {
-            const rounds = await findMatchRounds(ctx.db, currentMatch.id);
-            const openRound = rounds.find(round => !round.ended_at);
-            if (openRound) {
-                const activeVote = await findOpenVoteForJudge(ctx.db, openRound.id, user.id);
-                if (activeVote) await endVote(ctx.db, activeVote);
-            }
-            await removeMatchJudge(ctx.db, currentMatch.id, user.id);
-        }
-
-        await removeMatJudge(ctx.db, mat.id, user.id);
-        logger.info(`Judge removed: user=${user.id} mat=${mat.id}`);
+        await removeJudge(ctx.db, mat, user.id);
     } else {
         await removeMatViewer(ctx.db, mat.id, user.id);
         logger.info(`Viewer removed: user=${user.id} mat=${mat.id}`);
@@ -188,6 +193,30 @@ export const getMatJudges = defineRoute({
     handler: async ctx => ({ judges: serializeUsers(await findMatJudges(ctx.db, ctx.currentMat.id)) }),
 });
 
+/**
+ * The mat's creator removes a judge, as if the judge had left. Any of the
+ * mat's codes names the mat; judges hold the admin code too, so the code
+ * grants nothing here.
+ */
+export const deleteMatJudge = defineRoute({
+    method:    'delete',
+    path:      '/mat/:matCode/judges/:userId',
+    authorize: { scope: 'matCode', level: 'manage' },
+    request:   { params: matJudgeParams },
+    response:  routeResponses['DELETE /mat/{matCode}/judges/{userId}'],
+    tags:      ['mat/users'],
+    openapi:   { description: 'Remove a judge from a mat (mat creator only)' },
+    handler: async ctx => {
+        const mat    = ctx.currentMat;
+        const judges = await findMatJudges(ctx.db, mat.id);
+        if (!judges.some(judge => judge.id == ctx.params.userId)) {
+            return ctx.renderErrors({ userId: ['not a judge of this mat'] }, 404);
+        }
+        await removeJudge(ctx.db, mat, ctx.params.userId);
+        return { judges: serializeUsers(await findMatJudges(ctx.db, mat.id)) };
+    },
+});
+
 /** Any authenticated user. */
 export const getMatViewers = defineRoute({
     method:    'get',
@@ -200,4 +229,4 @@ export const getMatViewers = defineRoute({
     handler: async ctx => ({ viewers: serializeUsers(await findMatViewers(ctx.db, ctx.currentMat.id)) }),
 });
 
-export const matUserRoutes = [postMatJoin, deleteMatJoin, getMatJudges, getMatViewers] as const;
+export const matUserRoutes = [postMatJoin, deleteMatJoin, getMatJudges, deleteMatJudge, getMatViewers] as const;

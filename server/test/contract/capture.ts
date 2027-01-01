@@ -445,6 +445,22 @@ export async function runAll(clock: Clock): Promise<CaptureResult> {
                    'DELETE', `/mat/${CODES['code:join-viewer']}/join`, { as: 'viewer' });
 
         // =====================================================================
+        // DELETE /mat/{matCode}/judges/{userId}
+        // =====================================================================
+        await http('http.mat.judges.remove.asJudge.401', 'DELETE /mat/{matCode}/judges/{userId}',
+                   'Judges hold the admin code too, so only the mat creator may remove a judge.',
+                   'DELETE', `/mat/${CODES['code:main-admin']}/judges/${IDS['user:judgeB']}`, { as: 'judgeA' });
+
+        await http('http.mat.judges.remove.notJudge.404', 'DELETE /mat/{matCode}/judges/{userId}',
+                   'A user who is not a judge of the mat is a 404 with a userId-keyed error.',
+                   'DELETE', `/mat/${CODES['code:join-admin']}/judges/${IDS['user:outsider']}`, { as: 'creator' });
+
+        await http('http.mat.judges.remove.success', 'DELETE /mat/{matCode}/judges/{userId}',
+                   'The creator removes a judge; the body is the mat\'s remaining judges, the same shape '
+                   + 'as GET /mat/{matCode}/judges.',
+                   'DELETE', `/mat/${CODES['code:join-admin']}/judges/${IDS['user:judgeA']}`, { as: 'creator' });
+
+        // =====================================================================
         // POST /mat/{matCode}/matches
         // =====================================================================
         await http('http.matches.create.byName', 'POST /mat/{matCode}/matches',
