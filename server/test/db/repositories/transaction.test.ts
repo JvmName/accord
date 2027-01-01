@@ -63,11 +63,11 @@ describe('transaction()', () => {
 
     it('rolls back on a constraint error inside (the shape of `POST /mats`)', async () => {
         const creator = await Users.insertUser(db, { name: 'creator' });
-        await MatCodes.insertMatCode(db, { mat_id: 'other', code: 'taken.code.here', role: 'admin' });
+        await MatCodes.insertMatCode(db, { mat_id: 'other', code: 'banana.dice', role: 'admin' });
         await expect(transaction(db, async (tx) => {
             const mat = await Mats.insertMat(tx, { name: 'm', creator_id: creator.id });
-            await MatCodes.insertMatCode(tx, { mat_id: mat.id, code: 'fresh.code.here', role: 'admin' });
-            await MatCodes.insertMatCode(tx, { mat_id: mat.id, code: 'taken.code.here', role: 'viewer' });
+            await MatCodes.insertMatCode(tx, { mat_id: mat.id, code: 'whale.dice', role: 'admin' });
+            await MatCodes.insertMatCode(tx, { mat_id: mat.id, code: 'banana.dice', role: 'viewer' });
         })).rejects.toThrow(/UNIQUE/);
         expect(observer.query('SELECT count(*) AS n FROM mats').get().n).toBe(0);
         expect(observer.query('SELECT count(*) AS n FROM mat_codes').get().n).toBe(1);

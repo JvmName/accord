@@ -4,7 +4,7 @@
   "why": "404 path for the viewers route.",
   "request": {
     "method": "GET",
-    "path": "/mat/<code:1>/viewers",
+    "path": "/mat/no.such/viewers",
     "as": "creator",
     "body": null
   },

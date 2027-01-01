@@ -70,15 +70,15 @@
 {"key":"userById user:red2","user":"users:9"}
 {"key":"userById user:blue2","user":"users:10"}
 {"key":"userById nope","user":null}
-{"key":"code alpha.bravo.charlie","mat":"mats:1","matCode":"mat_codes:1"}
-{"key":"code delta.echo.foxtrot","mat":"mats:1","matCode":"mat_codes:2"}
-{"key":"code golf.hotel.india","mat":"mats:2","matCode":"mat_codes:3"}
-{"key":"code juliet.kilo.lima","mat":"mats:2","matCode":"mat_codes:4"}
-{"key":"code mike.november.oscar","mat":"mats:3","matCode":"mat_codes:5"}
-{"key":"code papa.quebec.romeo","mat":"mats:3","matCode":"mat_codes:6"}
-{"key":"code sierra.tango.uniform","mat":"mats:4","matCode":"mat_codes:7"}
-{"key":"code victor.whiskey.xray","mat":"mats:4","matCode":"mat_codes:8"}
-{"key":"code yankee.zulu.anchor","mat":"mats:5","matCode":"mat_codes:9"}
-{"key":"code beacon.cobalt.dynamo","mat":"mats:5","matCode":"mat_codes:10"}
-{"key":"code no.such.code","mat":null,"matCode":null}
-{"flags":"","key":"CODE_REGEXP","source":"^\\w+\\.\\w+\\.\\w+$"}
+{"key":"code banana.whale","mat":"mats:1","matCode":"mat_codes:1"}
+{"key":"code banana.octopus","mat":"mats:1","matCode":"mat_codes:2"}
+{"key":"code banana.rocket","mat":"mats:2","matCode":"mat_codes:3"}
+{"key":"code banana.donut","mat":"mats:2","matCode":"mat_codes:4"}
+{"key":"code banana.dice","mat":"mats:3","matCode":"mat_codes:5"}
+{"key":"code whale.octopus","mat":"mats:3","matCode":"mat_codes:6"}
+{"key":"code whale.rocket","mat":"mats:4","matCode":"mat_codes:7"}
+{"key":"code whale.donut","mat":"mats:4","matCode":"mat_codes:8"}
+{"key":"code whale.dice","mat":"mats:5","matCode":"mat_codes:9"}
+{"key":"code octopus.rocket","mat":"mats:5","matCode":"mat_codes:10"}
+{"key":"code no.such","mat":null,"matCode":null}
+{"flags":"i","key":"CODE_REGEXP","source":"^[a-z]+\\.[a-z]+$"}

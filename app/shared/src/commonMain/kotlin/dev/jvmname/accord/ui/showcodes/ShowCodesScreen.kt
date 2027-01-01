@@ -3,6 +3,7 @@ package dev.jvmname.accord.ui.showcodes
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.jvmname.accord.domain.codes.EmojiString
 import dev.jvmname.accord.network.Mat
 import dev.jvmname.accord.network.Match
 import dev.jvmname.accord.network.User
@@ -19,8 +20,8 @@ data class ShowCodesScreen(
 
 @Immutable
 data class ShowCodesState(
-    val adminCode: String,
-    val viewerCode: String,
+    val adminCode: EmojiString,
+    val viewerCode: EmojiString,
     val joinedJudges: List<User>,
     val totalJudges: Int,
     val embedded: Boolean,

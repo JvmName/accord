@@ -148,6 +148,7 @@ kotlin {
                     "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
                     "app.lexilabs.basic.sound.ExperimentalBasicSound",
                     "org.jetbrains.compose.resources.ExperimentalResourceApi",
+                    "kotlin.text.unicode.ExperimentalUnicodeApi",
                 )
                 freeCompilerArgs.addAll(
                     "-Xexpect-actual-classes",
@@ -203,6 +204,10 @@ metro {
     enableCircuitCodegen = true
     compilerOptions {
 //        enable("enable-full-binding-graph-validation")
+    }
+
+    hiddenDependencies {
+        checkOnCompile.set(true)
     }
 
 }

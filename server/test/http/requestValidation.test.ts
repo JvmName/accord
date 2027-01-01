@@ -3,7 +3,7 @@
  * sends and the malformed ones it never does. `encodeDefaults` is off in the
  * client's JSON, so null defaults (`winner`, `competitor.id`) are omitted.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 import * as Http from '../helpers/httpServer';
@@ -34,6 +34,9 @@ beforeAll(async () => {
 }, 30000);
 
 afterAll(() => booted?.server.close());
+
+// Each test creates its own mats; there are only 15 codes for the whole file.
+beforeEach(() => Http.releaseMatCodes());
 
 describe('POST /users', () => {
     it('creates a user and renders the stored row', async () => {

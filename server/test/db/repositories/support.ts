@@ -28,8 +28,8 @@ const ID = {
 };
 
 const CODE = {
-    mainAdmin:  'alpha.bravo.charlie',
-    mainViewer: 'delta.echo.foxtrot',
+    mainAdmin:  'banana.whale',
+    mainViewer: 'octopus.rocket',
 };
 
 const T0 = Date.parse('2026-01-01T12:00:00.000Z');

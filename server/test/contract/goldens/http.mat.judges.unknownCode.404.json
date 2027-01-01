@@ -4,7 +4,7 @@
   "why": "A mat-scoped route renders 404 when the code resolves to no mat.",
   "request": {
     "method": "GET",
-    "path": "/mat/<code:1>/judges",
+    "path": "/mat/no.such/judges",
     "as": "creator",
     "body": null
   },

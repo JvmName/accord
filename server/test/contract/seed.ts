@@ -161,18 +161,18 @@ export const IDS = {
 } as const;
 
 
-/** Fixed, human-readable mat codes (the API normally generates random ones). */
+/** Fixed mat codes (the API normally picks random ones). Five of the 15 stay free for `POST /mats`. */
 export const CODES = {
-    'code:main-admin':   'alpha.bravo.charlie',
-    'code:main-viewer':  'delta.echo.foxtrot',
-    'code:empty-admin':  'golf.hotel.india',
-    'code:empty-viewer': 'juliet.kilo.lima',
-    'code:flow-admin':   'mike.november.oscar',
-    'code:flow-viewer':  'papa.quebec.romeo',
-    'code:join-admin':   'sierra.tango.uniform',
-    'code:join-viewer':  'victor.whiskey.xray',
-    'code:solo-admin':   'yankee.zulu.anchor',
-    'code:solo-viewer':  'beacon.cobalt.dynamo',
+    'code:main-admin':   'banana.whale',
+    'code:main-viewer':  'banana.octopus',
+    'code:empty-admin':  'banana.rocket',
+    'code:empty-viewer': 'banana.donut',
+    'code:flow-admin':   'banana.dice',
+    'code:flow-viewer':  'whale.octopus',
+    'code:join-admin':   'whale.rocket',
+    'code:join-viewer':  'whale.donut',
+    'code:solo-admin':   'whale.dice',
+    'code:solo-viewer':  'octopus.rocket',
 } as const;
 
 
