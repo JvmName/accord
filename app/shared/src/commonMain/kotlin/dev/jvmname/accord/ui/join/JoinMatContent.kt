@@ -1,36 +1,40 @@
 package dev.jvmname.accord.ui.join
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.OutputTransformation
-import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEachIndexed
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.overlay.OverlayEffect
 import com.slack.circuitx.overlays.BottomSheetOverlay
+import dev.jvmname.accord.domain.codes.RealEmojiMatCodeUseCase
 import dev.jvmname.accord.ui.common.StandardScaffold
 import dev.jvmname.accord.ui.theme.AccordTheme
-import dev.jvmname.accord.ui.theme.wordChipColors
 import dev.zacsweers.metro.AppScope
 
 @[Composable CircuitInject(JoinMatScreen::class, AppScope::class)]
@@ -40,8 +44,6 @@ fun JoinMatContent(state: JoinMatState, modifier: Modifier = Modifier) {
         onBackClick = { state.eventSink(JoinMatEvent.Back) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-
-
         state.error?.let { error ->
             OverlayEffect(state.error) {
                 show(BottomSheetOverlay(model = Unit, onDismiss = {}) { _, _ ->
@@ -69,19 +71,13 @@ fun JoinMatContent(state: JoinMatState, modifier: Modifier = Modifier) {
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val codeState = rememberTextFieldState()
             val nameState = rememberTextFieldState()
-
-            OutlinedTextField(
-                state = codeState,
-                label = { Text("Join Code") },
-                placeholder = { Text("word.word.word") },
-                outputTransformation = rememberChunkedCodeTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    imeAction = ImeAction.Next
-                ),
-                modifier = Modifier.fillMaxWidth(),
+            Text("Select the two emoji codes:", style = MaterialTheme.typography.bodyMedium)
+            EmojiCodeRow(
+                emoji = state.emoji,
+                selected = state.emojiCode,
+                onToggle = { state.eventSink(JoinMatEvent.OnEmojiToggled(it)) },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
             OutlinedTextField(
@@ -98,14 +94,11 @@ fun JoinMatContent(state: JoinMatState, modifier: Modifier = Modifier) {
             Button(
                 onClick = {
                     state.eventSink(
-                        JoinMatEvent.OnJoinCodeEntered(
-                            codeState.text.toString(),
-                            nameState.text.toString()
-                        )
+                        JoinMatEvent.OnJoinCodeEntered(name = nameState.text.toString())
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !state.loading,
+                enabled = state.validCode,
             ) {
                 if (state.loading) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -118,44 +111,49 @@ fun JoinMatContent(state: JoinMatState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun rememberChunkedCodeTransformation(): OutputTransformation {
-    val chipColors = wordChipColors()
-    val dotColor = MaterialTheme.colorScheme.onSurfaceVariant
-    return remember(chipColors, dotColor) { ChunkedCodeTransformation(chipColors, dotColor) }
-}
-
-private class ChunkedCodeTransformation(
-    private val chipColors: List<Color>,
-    private val dotColor: Color,
-) : OutputTransformation {
-    override fun TextFieldBuffer.transformOutput() {
-        var start = 0
-        var wordIndex = 0
-        for (i in 0..length) {
-            if (i == length || charAt(i) == '.') {
-                if (i > start) {
-                    addStyle(
-                        SpanStyle(
-                            background = chipColors[wordIndex % chipColors.size],
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        start, i,
-                    )
-                    wordIndex++
-                }
-                if (i < length) {
-                    addStyle(SpanStyle(color = dotColor, fontWeight = FontWeight.Bold), i, i + 1)
-                }
-                start = i + 1
+private fun EmojiCodeRow(
+    emoji: List<String>,
+    selected: Set<String>,
+    onToggle: (emoji: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSources = remember(emoji.size) { List(emoji.size) { MutableInteractionSource() } }
+    FlowRow(
+        horizontalArrangement = ButtonGroupDefaults.HorizontalArrangement,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = 3,
+        modifier = modifier
+    ) {
+        emoji.fastForEachIndexed { i, emojiWord ->
+            val contentPadding = ButtonDefaults.MediumContentPadding
+            FilledTonalToggleButton(
+                checked = emojiWord in selected,
+                onCheckedChange = { onToggle(emojiWord) },
+                buttonSize = ToggleButtonSize.Medium,
+                contentPadding = contentPadding,
+                interactionSource = interactionSources[i],
+            ) {
+                Text(
+                    text = emojiWord,
+                    style = MaterialTheme.typography.displayMedium
+                )
             }
         }
     }
 }
 
 @Preview
+@Preview(device = "spec:width=1429dp,height=857dp,dpi=224,isRound=false,orientation=landscape")
 @Composable
 private fun JoinMatContentPreview() {
     AccordTheme {
-        JoinMatContent(JoinMatState(loading = false, error = null, eventSink = {}))
+        JoinMatContent(
+            JoinMatState(
+                emoji = RealEmojiMatCodeUseCase().emoji,
+                emojiCode = setOf("🍌", "🚀"),
+                validCode = true,
+                eventSink = {},
+            ),
+        )
     }
 }

@@ -12,6 +12,9 @@ data class JoinMatScreen(val joinCode: MatCode? = null) : ParcelableScreen
 
 @Immutable
 data class JoinMatState(
+    val emoji: List<String>,
+    val emojiCode: Set<String>,
+    val validCode: Boolean,
     val loading: Boolean = false,
     val error: String? = null,
     val eventSink: (JoinMatEvent) -> Unit,
@@ -19,5 +22,6 @@ data class JoinMatState(
 
 sealed interface JoinMatEvent : CircuitUiEvent {
     data object Back : JoinMatEvent
-    data class OnJoinCodeEntered(val code: String, val name: String) : JoinMatEvent
+    data class OnEmojiToggled(val emoji: String) : JoinMatEvent
+    data class OnJoinCodeEntered(val name: String) : JoinMatEvent
 }
