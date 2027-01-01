@@ -308,6 +308,48 @@ describe('CHARACTERIZATION: authorization matrix (over HTTP)', () => {
 
 
     /*******************************************************************************************
+    * USER SCOPE — self: the caller's own competitor roster
+    *******************************************************************************************/
+    describe('User / self — GET, POST /competitors and DELETE /competitors/:competitorId', () => {
+        let owner;
+        let entryId;
+        beforeAll(async () => {
+            owner = await createUser('roster-owner');
+            const res = await request('POST', '/competitors', { token: owner, body: { csv: 'Roster Entry' } });
+            expect(res.status).toBe(200);
+            entryId = res.body.data.added[0].id;
+        });
+
+
+        it('ALLOWS any authenticated user on their own roster', async () => {
+            const token = await createUser('any');
+            expect((await request('GET', '/competitors', { token })).status).toBe(200);
+            expect((await request('POST', '/competitors', { token, body: { csv: 'Someone' } })).status).toBe(200);
+        });
+
+
+        it('DENIES an anonymous request on every roster route', async () => {
+            expectDenied(await request('GET', '/competitors'));
+            expectDenied(await request('POST', '/competitors', { body: { csv: 'Someone' } }));
+            expectDenied(await request('DELETE', `/competitors/${entryId}`));
+        });
+
+
+        it('DENIES a request whose api token does not resolve to a user', async () => {
+            expectDenied(await request('GET', '/competitors', { token: '00000000-0000-0000-0000-000000000000' }));
+        });
+
+
+        it('scopes to the caller: another user sees an empty roster and gets 404 deleting the entry', async () => {
+            const outsider = await createUser('outsider');
+            expect((await request('GET', '/competitors', { token: outsider })).body.data.competitors).toEqual([]);
+            expect((await request('DELETE', `/competitors/${entryId}`, { token: outsider })).status).toBe(404);
+            expect((await request('GET', '/competitors', { token: owner })).body.data.competitors).toEqual([{ id: entryId, name: 'Roster Entry' }]);
+        });
+    });
+
+
+    /*******************************************************************************************
     * MATCH SCOPE — view
     *******************************************************************************************/
     describe('Match / view — GET /match/:matchId', () => {

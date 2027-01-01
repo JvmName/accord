@@ -167,6 +167,21 @@ export const judges_matches = sqliteTable('judges_matches', {
 ]);
 
 
+/**
+ * A user's competitor roster: the competitors they pick from when creating a
+ * match, shared across all of their mats. Removing an entry deletes only this
+ * row; old matches still reference the user.
+ */
+export const user_competitors = sqliteTable('user_competitors', {
+    owner_id:      text('owner_id').notNull(),
+    competitor_id: text('competitor_id').notNull(),
+    ...timestamps(),
+}, (t) => [
+    index('user_competitors_owner_id').on(t.owner_id),
+    uniqueIndex('user_competitors_owner_id_competitor_id').on(t.owner_id, t.competitor_id),
+]);
+
+
 /* ============================================================================
  * RELATIONS — query-level only (no FKs exist).
  * Where a table has several relations to the same target, `relationName`
@@ -184,6 +199,8 @@ export const usersRelations = relations(users, ({ many }) => ({
     ridingTimeVotesAsJudge:      many(riding_time_votes, { relationName: 'vote_judge' }),
     ridingTimeVotesAsCompetitor: many(riding_time_votes, { relationName: 'vote_competitor' }),
     declaredWinnerRounds:        many(rounds,            { relationName: 'round_declared_winner' }),
+    rosterEntries:               many(user_competitors,  { relationName: 'roster_owner' }),
+    rosterMemberships:           many(user_competitors,  { relationName: 'roster_competitor' }),
 }));
 
 export const matsRelations = relations(mats, ({ one, many }) => ({
@@ -253,4 +270,9 @@ export const ridingTimeVotesRelations = relations(riding_time_votes, ({ one }) =
 
 export const roundPausesRelations = relations(round_pauses, ({ one }) => ({
     round: one(rounds, { fields: [round_pauses.round_id], references: [rounds.id] }),
+}));
+
+export const userCompetitorsRelations = relations(user_competitors, ({ one }) => ({
+    owner:      one(users, { fields: [user_competitors.owner_id],      references: [users.id], relationName: 'roster_owner' }),
+    competitor: one(users, { fields: [user_competitors.competitor_id], references: [users.id], relationName: 'roster_competitor' }),
 }));

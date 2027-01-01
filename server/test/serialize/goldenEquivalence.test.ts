@@ -32,6 +32,7 @@ import { createDb } from '../../src/db';
 import * as Users from '../../src/db/repositories/users';
 import * as Mats from '../../src/db/repositories/mats';
 import * as Matches from '../../src/db/repositories/matches';
+import * as Competitors from '../../src/db/repositories/competitors';
 import * as S from '../../src/serialize';
 import { routeResponses, socketPayloads } from '../../src/contract';
 import * as N from './goldenNormalize';
@@ -113,6 +114,14 @@ const RENDERERS = {
         const mat = await Mats.findMatByCode(db, code);
         return { viewers: S.serializeUsers(await Mats.findMatViewers(db, mat!.id)) };
     },
+    'GET /competitors': async (_live, _code, as) =>
+        ({ competitors: S.serializeUsers(await Competitors.findRoster(db, seedModule.IDS[`user:${as}`])) }),
+    'POST /competitors': async (live) => ({
+        added: await Promise.all(live.data.added.map(async ({ row, id }) => ({ row, id, name: (await Users.findUserById(db, id))!.name }))),
+        skipped: live.data.skipped,
+    }),
+    'DELETE /competitors/{competitorId}': async (_live, _code, as) =>
+        ({ competitors: S.serializeUsers(await Competitors.findRoster(db, seedModule.IDS[`user:${as}`])) }),
     'POST /mat/{matCode}/matches': async (live) =>
         ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { includeMat: true, now: NOW }) }),
     'GET /match/{matchId}':                async (live) => ({ match: S.serializeMatch(await matchGraph(live.data.match.id), { ...MATCH_ALL, now: NOW }) }),
@@ -176,7 +185,7 @@ async function replayHttp(origin) {
         const render = RENDERERS[golden.route];
         if (render && res.status === 200) {
             const code = routePath.split('/')[2];
-            const data = await render(live, code);
+            const data = await render(live, code, as);
             assertNoUndefined(data);
             const envelope = { data, status: 'ok' };
             const schema   = routeResponses[golden.route].safeParse(envelope);
@@ -275,7 +284,7 @@ describe('GOLDEN EQUIVALENCE: src/serialize over Drizzle rows == the committed g
             .filter((r) => r.goldenStatus === 200 && !['GET /', 'GET /system/healthCheck'].includes(r.route))
             .map((r) => r.name).sort();
         expect(rendered).toEqual(entitySuccess);
-        expect(rendered.length).toBe(38);
+        expect(rendered.length).toBe(42);
     });
 
     it('every rendered payload parses through its route envelope schema', () => {

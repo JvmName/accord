@@ -3,6 +3,7 @@
  */
 import { routeResponses } from '../../contract/responses';
 import { createMatchRequestSchema } from '../../contract/requests';
+import { addToRoster } from '../../db/repositories/competitors';
 import { insertMatch } from '../../db/repositories/matches';
 import { findUserById, insertUser } from '../../db/repositories/users';
 import { transaction } from '../../db/transaction';
@@ -21,7 +22,7 @@ import { logger } from '../../../lib/logger';
  * Each competitor is an existing user (`id`) or a new one (`name`). Existing
  * users are looked up and authorized first (an unknown id answers 401), and
  * new users are created only once both competitors are accepted, so a refused
- * request leaves no user behind.
+ * request leaves no user behind. Both competitors join the creator's roster.
  */
 export const postMatches = defineRoute({
     method:    'post',
@@ -41,6 +42,8 @@ export const postMatches = defineRoute({
         }
         const red  = found.red  ?? await insertUser(ctx.db, { name: present(ctx.body.red.name, 'the red competitor name') });
         const blue = found.blue ?? await insertUser(ctx.db, { name: present(ctx.body.blue.name, 'the blue competitor name') });
+        await addToRoster(ctx.db, ctx.currentUser.id, red.id);
+        await addToRoster(ctx.db, ctx.currentUser.id, blue.id);
 
         const match = await insertMatch(ctx.db, {
             mat_id:             ctx.currentMat.id,

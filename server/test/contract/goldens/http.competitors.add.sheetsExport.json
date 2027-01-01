@@ -1,0 +1,66 @@
+{
+  "name": "http.competitors.add.sheetsExport",
+  "route": "POST /competitors",
+  "why": "A Google Sheets CSV download: header skipped, first column only, quoted comma and line break, blank rows skipped silently, a duplicate and a too-long name reported by row.",
+  "request": {
+    "method": "POST",
+    "path": "/competitors",
+    "as": "outsider",
+    "body": {
+      "csv": "Name,Team,Weight\r\nJane Doe,Atos,61\r\n\"Smith, John\",,\r\nAna Lima,,\r\n,,\r\n\"Kim \"\"KJ\"\" Park\",10th Planet,70\r\n\"Lee\nMin\",Alliance,\r\njane doe,Atos,\r\n,Gracie Barra,80\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB,,\r\nÖmer Çelik,,"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "added": [
+          {
+            "id": "<uuid:1>",
+            "name": "Jane Doe",
+            "row": 2
+          },
+          {
+            "id": "<uuid:2>",
+            "name": "Smith, John",
+            "row": 3
+          },
+          {
+            "id": "<uuid:3>",
+            "name": "Ana Lima",
+            "row": 4
+          },
+          {
+            "id": "<uuid:4>",
+            "name": "Kim \"KJ\" Park",
+            "row": 6
+          },
+          {
+            "id": "<uuid:5>",
+            "name": "Lee Min",
+            "row": 7
+          },
+          {
+            "id": "<uuid:6>",
+            "name": "Ömer Çelik",
+            "row": 11
+          }
+        ],
+        "skipped": [
+          {
+            "reason": "duplicate",
+            "row": 8,
+            "value": "jane doe"
+          },
+          {
+            "reason": "too long",
+            "row": 10,
+            "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  }
+}

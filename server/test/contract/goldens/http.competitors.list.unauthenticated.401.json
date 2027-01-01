@@ -1,0 +1,19 @@
+{
+  "name": "http.competitors.list.unauthenticated.401",
+  "route": "GET /competitors",
+  "why": "A roster belongs to a user, so the route needs a token.",
+  "request": {
+    "method": "GET",
+    "path": "/competitors",
+    "as": null,
+    "body": null
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": null,
+      "status": "unauthorized"
+    }
+  }
+}

@@ -60,7 +60,7 @@ checks the stored ISO format, reads, ordering and NULLs on a temp-file DB.
 
 ## Repositories
 
-`repositories/{users,mats,matCodes,matches,rounds,votes}.ts` and
+`repositories/{users,mats,matCodes,matches,rounds,votes,competitors}.ts` and
 `transaction.ts`.
 
 - **Plain functions, no classes.** Each is `async fn(db, ...)` where `db` is
