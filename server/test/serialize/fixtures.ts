@@ -51,14 +51,15 @@ function pause(paused, resumed) {
 }
 
 /** A round row with activity, as `findMatchGraph` returns it. */
-interface RoundOptions { id?: string; started?: number; ended?: number | null; declaredWinnerId?: string | null; stoppage?: boolean | null; ridingTimeVotes?: any[]; pauses?: any[] }
+interface RoundOptions { id?: string; started?: number; ended?: number | null; declaredWinnerId?: string | null; stoppage?: boolean | null; redAdjustment?: number; blueAdjustment?: number; ridingTimeVotes?: any[]; pauses?: any[] }
 
-function round({ id, started, ended = null, declaredWinnerId = null, stoppage = null, ridingTimeVotes = [], pauses = [] }: RoundOptions = {}) {
+function round({ id, started, ended = null, declaredWinnerId = null, stoppage = null, redAdjustment = 0, blueAdjustment = 0, ridingTimeVotes = [], pauses = [] }: RoundOptions = {}) {
     const roundId = id ?? nextId('a');
     return {
         id: roundId, match_id: ID.match, ended_at: ended == null ? null : at(ended),
         created_at: at(started), updated_at: at(ended ?? started),
         declared_winner_id: declaredWinnerId, stoppage,
+        red_adjustment: redAdjustment, blue_adjustment: blueAdjustment,
         ridingTimeVotes: ridingTimeVotes.map((v) => ({ ...v, round_id: roundId })),
         pauses: pauses.map((p) => ({ ...p, round_id: roundId })),
     };

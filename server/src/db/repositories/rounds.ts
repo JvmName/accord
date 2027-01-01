@@ -71,6 +71,17 @@ export async function insertRound(db: DbOrTx, values: InsertRoundValues): Promis
     return inserted(row);
 }
 
+export type InsertEndedRoundValues = Pick<NewRound, 'match_id' | 'declared_winner_id' | 'stoppage' | 'red_adjustment' | 'blue_adjustment'>;
+
+/**
+ * A round recorded as already played: it starts and ends at `at`, so it has
+ * no clock and no votes, and its score is its adjustments.
+ */
+export async function insertEndedRound(db: DbOrTx, values: InsertEndedRoundValues, at: Date): Promise<Round> {
+    const [row] = await db.insert(rounds).values({ ...values, ended_at: at, ...insertStamps(at) }).returning();
+    return inserted(row);
+}
+
 export type RoundPatch = Partial<Pick<Round, 'ended_at' | 'declared_winner_id' | 'stoppage'>>;
 
 /**
@@ -81,6 +92,18 @@ export type RoundPatch = Partial<Pick<Round, 'ended_at' | 'declared_winner_id' |
 export async function updateRound(db: DbOrTx, id: string, patch: RoundPatch): Promise<Round | null> {
     const [row] = await db.update(rounds)
         .set({ ...patch, updated_at: new Date() })
+        .where(eq(rounds.id, id))
+        .returning();
+    return orNull(row);
+}
+
+/**
+ * Sets the round's score adjustments to these absolute values (not deltas, so
+ * repeating a call changes nothing). Returns the updated row or `null`.
+ */
+export async function setRoundAdjustment(db: DbOrTx, id: string, adjustment: { red: number; blue: number }): Promise<Round | null> {
+    const [row] = await db.update(rounds)
+        .set({ red_adjustment: adjustment.red, blue_adjustment: adjustment.blue, updated_at: new Date() })
         .where(eq(rounds.id, id))
         .returning();
     return orNull(row);

@@ -8,7 +8,8 @@
  *   paused         an open pause exists (the LAST open one, insertion order)
  *   time_remaining null once ended; else max_duration minus elapsed seconds
  *                  net of resumed pauses, frozen at an open pause's paused_at
- *   score          { [red_competitor_id]: red, [blue_competitor_id]: blue }
+ *   score          { [red_competitor_id]: red, [blue_competitor_id]: blue },
+ *                  the vote score plus the round's stored adjustments
  *   result         { winner, method: { type, value } }
  *
  * `score` and `result` come from the domain functions
@@ -23,14 +24,13 @@
  */
 import type { Round as WireRound, User as WireUser } from '../contract';
 import type { MatchGraph, RoundWithActivity } from '../db/repositories/matches';
-import type { RoundPause, User } from '../db/types';
+import type { User } from '../db/types';
 import type { RoundResult, RoundScore } from '../domain/types';
-import { present } from '../domain/present';
 import { serializeUser } from './user';
 import { resolveNow, wireTime, type ClockOptions } from './values';
 
 import { RDojoKombatRules } from '../domain/rules';
-import { getRoundResult } from '../domain/scoring';
+import { currentPause, roundOutcome as domainRoundOutcome, roundVoteScore as domainRoundVoteScore } from '../domain/roundOutcome';
 
 /** `Match#rules` / `Round#rules`: the only ruleset. */
 const rules = RDojoKombatRules;
@@ -47,26 +47,14 @@ export type RoundInput = RoundWithActivity;
 /** Score + result of one round. */
 export interface RoundOutcome extends RoundScore, RoundResult<User> {}
 
-/**
- * The score and result of one round, from already-loaded rows.
- *
- * An open control period closes at the round's `ended_at`, or at `now` while
- * the round is open. `now` is injectable for tests.
- */
+/** The round's score and result (`roundOutcome` in `src/domain`). `now` is injectable for tests. */
 export function roundOutcome(match: RoundMatchContext, round: RoundInput, now: Date): RoundOutcome {
-    const red         = present(match.redCompetitor, 'the red competitor');
-    const blue        = present(match.blueCompetitor, 'the blue competitor');
-    const roundNumber = match.rounds.findIndex((r) => r.id == round.id) + 1;
-    // `RidingTimeVote#started_at` is an alias for `created_at`.
-    const votes       = round.ridingTimeVotes.map((vote) => ({ ...vote, started_at: vote.created_at }));
+    return domainRoundOutcome<User>(match, round, now);
+}
 
-    const score: RoundScore = rules.scoreRound(red, blue, match.judges, votes, round.pauses, round.ended_at ?? now);
-    const { winner, method } = getRoundResult(rules, red, blue, score.redScore, score.blueScore, roundNumber, {
-        ended:              Boolean(round.ended_at),
-        declared_winner_id: round.declared_winner_id,
-        stoppage:           round.stoppage,
-    });
-    return { redScore: score.redScore, blueScore: score.blueScore, winner, method };
+/** The round's score from votes alone (`roundVoteScore` in `src/domain`). */
+export function roundVoteScore(match: RoundMatchContext, round: RoundInput, now: Date): RoundScore {
+    return domainRoundVoteScore<User>(match, round, now);
 }
 
 /** `Round#getMaxDuration()`: `roundDurations[index] || 0`, index = position in the match's rounds. */
@@ -75,10 +63,7 @@ export function roundMaxDuration(match: Pick<RoundMatchContext, 'rounds'>, round
     return rules.roundDurations[index] || 0;
 }
 
-/** `pauses.slice().reverse().find(p => p.isOpen) || null`: the LAST open pause. */
-export function currentPause(pauses: readonly RoundPause[]): RoundPause | null {
-    return pauses.slice().reverse().find((p) => !p.resumed_at) || null;
-}
+export { currentPause };
 
 /**
  * `time_remaining`: `null` once the round

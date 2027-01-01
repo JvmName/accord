@@ -10,6 +10,7 @@ GET /mat/{matId}
 GET /match/{matchId}
 GET /system/healthCheck
 PATCH /match/{matchId}/rounds/result
+PATCH /match/{matchId}/rounds/score
 POST /mat/{matCode}/join
 POST /mat/{matCode}/matches
 POST /match/{matchId}/end
@@ -21,4 +22,4 @@ POST /match/{matchId}/rounds/resume
 POST /match/{matchId}/start
 POST /mats
 POST /users
-TOTAL: 23
+TOTAL: 24

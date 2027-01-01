@@ -7,7 +7,7 @@ handlers and the worker jobs in `src/workers` call them.
 
 | Function | Callers |
 |---|---|
-| `startMatch(db, match)` | `POST /match/:id/start` (inside `transaction()`) |
+| `startMatch(db, match, { completedRounds }?)` | `POST /match/:id/start` (inside `transaction()`) |
 | `endMatch(db, match)` | `POST /match/:id/end` |
 | `startRound(db, matchId)` | `POST /match/:id/rounds`; BreakTransitionWorker (after clearing the break with `updateMatch`); `startMatch` |
 | `endRound(db, matchId, { safe, transition }?)` | `POST .../rounds/end` (`safe: false`); `endMatch` (`safe: true`, `transition: false`) |
@@ -16,6 +16,7 @@ handlers and the worker jobs in `src/workers` call them.
 | `closeMatch(db, matchId)` | `endMatch`; `finishRound` (final round) |
 | `pauseRound(db, round)` / `resumeRound(db, round)` | `POST .../rounds/pause` / `resume` |
 | `setRoundResult(db, round, { winner, stoppage })` | `PATCH .../rounds/result` |
+| `setRoundScore(db, match, round, { red, blue })` | `PATCH .../rounds/score` |
 | `startRidingTime(db, round, judgeId, rider)` / `endRidingTime(db, round, judgeId)` | `POST` / `DELETE /match/:id/ridingTime` |
 | `endVote(db, vote, endedAt?)` | `endRidingTime`, `finishRound`, mat leave |
 | `competitorForColor(db, match, color)`, `isRoundPaused(db, roundId)` | supporting reads for the commands above |

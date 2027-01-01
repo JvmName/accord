@@ -1,0 +1,83 @@
+{
+  "name": "http.rounds.score.success",
+  "route": "PATCH /match/{matchId}/rounds/score",
+  "why": "The master sets a round's totals during the break. The 0-0 tie left by the cleared result becomes a red points win; the payload has no new key, `score` carries the totals. Renders mat + judges + rounds.",
+  "request": {
+    "method": "PATCH",
+    "path": "/match/<match:toClearResult>/rounds/score",
+    "as": "creator",
+    "body": {
+      "blue": 2,
+      "red": 5,
+      "round_id": "<round:toClearResult>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "match": {
+          "blue_competitor": {
+            "id": "<user:blue>",
+            "name": "Blair Blue"
+          },
+          "break_duration": 60,
+          "break_remaining": 55,
+          "break_started_at": "2026-01-01T12:09:55.000Z",
+          "creator_id": "<user:creator>",
+          "ended_at": null,
+          "id": "<match:toClearResult>",
+          "judges": [
+            {
+              "id": "<user:judgeA>",
+              "name": "Jordan Judge"
+            },
+            {
+              "id": "<user:judgeB>",
+              "name": "Jamie Judge"
+            }
+          ],
+          "mat": {
+            "creator_id": "<user:creator>",
+            "id": "<mat:flow>",
+            "judge_count": 2,
+            "name": "Flow Mat"
+          },
+          "mat_id": "<mat:flow>",
+          "red_competitor": {
+            "id": "<user:red>",
+            "name": "Rory Red"
+          },
+          "rounds": [
+            {
+              "ended_at": "2026-01-01T12:09:55.000Z",
+              "id": "<round:toClearResult>",
+              "max_duration": 180,
+              "paused": false,
+              "result": {
+                "method": {
+                  "type": "points",
+                  "value": "5"
+                },
+                "winner": {
+                  "id": "<user:red>",
+                  "name": "Rory Red"
+                }
+              },
+              "score": {
+                "<user:blue>": 2,
+                "<user:red>": 5
+              },
+              "started_at": "2026-01-01T12:09:15.000Z",
+              "time_remaining": null
+            }
+          ],
+          "started_at": "2026-01-01T12:09:15.000Z",
+          "winner": null
+        }
+      },
+      "status": "ok"
+    }
+  }
+}

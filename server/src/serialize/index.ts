@@ -26,7 +26,7 @@ export { serializeMat, splitIncompleteMatches } from './mat';
 export type { MatInput, MatRenderOptions } from './mat';
 export { matchBreakRemaining, matchWinner, serializeMatch } from './match';
 export type { MatchInput, MatchRenderOptions } from './match';
-export { currentPause, roundMaxDuration, roundOutcome, roundTimeRemaining, serializeRound } from './round';
+export { currentPause, roundMaxDuration, roundOutcome, roundTimeRemaining, roundVoteScore, serializeRound } from './round';
 export type { RoundInput, RoundMatchContext, RoundOutcome } from './round';
 export { resolveNow, wireTime } from './values';
 export type { ClockOptions } from './values';
