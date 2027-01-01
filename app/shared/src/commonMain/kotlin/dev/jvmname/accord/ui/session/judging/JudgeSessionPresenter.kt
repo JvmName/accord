@@ -30,6 +30,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -85,10 +86,12 @@ class JudgeSessionPresenter(
         val isPaused = roundState == RoundEvent.RoundState.PAUSED
 
         val eventSink: (JudgeSessionEvent) -> Unit = remember {
-            { event ->
+            // A second Back while the first is leaving the mat is dropped.
+            var exitJob: Job? = null
+            val sink: (JudgeSessionEvent) -> Unit = { event ->
                 Logger.d { "Received event: $event" }
                 when (event) {
-                    JudgeSessionEvent.Back -> scope.launch {
+                    JudgeSessionEvent.Back -> if (exitJob?.isActive != true) exitJob = scope.launch {
                         prefs.getJoinCode()?.let { matManager.leaveMat(it) }
                         exitSignal.requestExitToMain()
                     }
@@ -122,6 +125,7 @@ class JudgeSessionPresenter(
                     }
                 }
             }
+            sink
         }
 
         val isSolo = session is SoloSession
