@@ -1,10 +1,8 @@
 package dev.jvmname.accord.ui.showcodes
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,22 +11,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.FilledTonalToggleButton
-import androidx.compose.material3.FilledTonalToggleButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -75,22 +66,23 @@ fun ShowCodesContent(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Spacer(Modifier.height(sectionSpacing))
-                WordCodeRow(code = state.adminCode, emc, isTablet)
+                EmojiCodeRow(code = state.adminCode, emc, isTablet)
 
 
                 Spacer(Modifier.height(sectionSpacing))
 
+                val judgeString = remember(state.joinedJudges.size, state.totalJudges) {
+                    buildString(8) {
+                        val size = state.joinedJudges.size
+                        repeat(state.totalJudges) {
+                            if (it < size) append("✅") else append("□")
+                            append(' ')
+                        }
+                    }
+                }
                 Text(
                     style = MaterialTheme.typography.titleLarge,
-                    text = "Judges joined: ${
-                        buildString(8) {
-                            val size = state.joinedJudges.size
-                            repeat(state.totalJudges) {
-                                if (it < size) append("✅") else append("□")
-                                append(' ')
-                            }
-                        }
-                    }",
+                    text = "Judges joined: $judgeString",
                 )
 
                 Spacer(Modifier.height(64.dp))
@@ -109,15 +101,13 @@ fun ShowCodesContent(
 }
 
 @Composable
-private fun WordCodeRow(code: EmojiString, emc: EmojiMatCodeUseCase, isTablet: Boolean) {
+private fun EmojiCodeRow(code: EmojiString, emc: EmojiMatCodeUseCase, isTablet: Boolean) {
     if (code.emoji.any { it.isBlank() }) {
         Text("Code unavailable")
         return
     }
 
     val emoji = code.emoji
-    val checked = rememberSaveable { SnapshotStateList(emoji.size) { false } }
-    val interactionSources = remember { List(emoji.size) { MutableInteractionSource() } }
     ButtonGroup(
         modifier = Modifier.fillMaxWidth(),
         overflowIndicator = {},
@@ -126,18 +116,10 @@ private fun WordCodeRow(code: EmojiString, emc: EmojiMatCodeUseCase, isTablet: B
         emoji.fastForEachIndexed { i, emojiWord ->
             customItem(
                 buttonGroupContent = {
-                    val contentPadding = ButtonDefaults.MediumContentPadding
-                    FilledTonalToggleButton(
-                        checked = checked[i],
-                        onCheckedChange = { checked[i] = it },
-                        modifier = Modifier.animateWidth(
-                            interactionSource = interactionSources[i],
-                            compressionLimit = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-                        ).semantics { role = Role.Checkbox },
-                        buttonSize = ToggleButtonSize.Medium,
-                        contentPadding = contentPadding,
-                        colors = FilledTonalToggleButtonDefaults.colors(),
-                        interactionSource = interactionSources[i],
+                    FilledTonalButton(
+                        onClick = { },
+                        shape = IconButtonDefaults.extraLargePressedShape,
+                        contentPadding = ButtonDefaults.MediumContentPadding
                     ) {
                         Text(
                             text = emojiWord,
